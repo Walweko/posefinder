@@ -1,0 +1,65 @@
+# Python y entornos locales
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Notebooks: conservar los ipynb, excluir copias automáticas
+.ipynb_checkpoints/
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+token.json
+
+# Datos: conservar instrucciones y futuros scripts, excluir los datos
+data/*
+!data/README.md
+!data/*.py
+!data/*.json
+!data/*.csv
+!data/*.yaml
+!data/*.yml
+# Los manifiestos versionados no deben contener información personal ni claves.
+data/raw/
+data/processed/
+data/images/
+data/labels/
+data/videos/
+data/cache/
+
+# Pesos, resultados voluminosos y videos
+weights/
+models/
+runs/
+outputs/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.engine
+*.safetensors
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+
+# Editor y sistema operativo
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log

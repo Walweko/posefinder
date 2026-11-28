@@ -1,0 +1,44 @@
+# PoseFinder - dependencias iniciales del proyecto
+# Entorno objetivo: Python 3.11 de 64 bits, preferentemente en un entorno virtual.
+# Instalar desde la raiz del repositorio:
+#   python -m pip install -r requirements.txt
+#
+# data/preparar_datos.py usa solo la biblioteca estandar de Python.
+# Los paquetes siguientes preparan las etapas de exploracion, modelo y web.
+# Se fijan las dependencias principales; esto no es un lock de las transitivas.
+
+# Calculo, tablas y visualizacion de datos
+numpy==1.26.4
+pandas==2.2.3
+matplotlib==3.9.4
+Pillow==11.3.0
+PyYAML==6.0.2
+
+# Lectura de imagenes y procesamiento de video
+# Instalar una sola distribucion de OpenCV que proporcione cv2.
+opencv-python==4.10.0.84
+
+# Estimacion de pose y entrenamiento propio con YOLO11
+# Pareja de versiones publicada por PyTorch.
+torch==2.7.1
+torchvision==0.22.1
+ultralytics==8.3.203
+
+# Servidor web y recepcion de archivos
+fastapi==0.121.2
+uvicorn==0.38.0
+pydantic==2.12.4
+python-multipart==0.0.20
+
+# Kernel para notebooks en VS Code o una instalacion existente de Jupyter
+ipykernel==6.29.5
+
+# Exportacion y ejecucion de modelos ONNX; Runtime para CPU
+onnx==1.17.0
+onnxruntime==1.20.1
+
+# PyTorch puede trabajar en CPU. Para seleccionar sus ruedas CPU o CUDA,
+# usar el indice oficial correspondiente antes de instalar este archivo:
+# https://pytorch.org/get-started/previous-versions/
+# Este archivo no instala controladores NVIDIA ni el CUDA Toolkit.
+# En Colab con GPU, revisar primero el entorno de PyTorch ya instalado.

@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estudio de Poses 3D — 13 Puntos</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #070b14;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra superior tipo estudio */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: #0b1220;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #f8fafc;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .nav-tab:hover { color: #e2e8f0; border-color: rgba(148, 163, 184, 0.25); }
+    .nav-tab.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.45);
+      font-weight: 600;
+    }
+
+    .privacy-badge {
+      font-size: 0.74rem;
+      color: #34d399;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Layout principal: columna izquierda + espacio amplio vacío a la derecha */
+    .main-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+      padding: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .main-layout { grid-template-columns: 1fr; }
+    }
+
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Caja compacta del maniquí y controles */
+    .studio-side {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #0d1526;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .mini-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #12213b 0%, #070c17 78%);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    #sceneCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .cam-mini-bar {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      display: flex;
+      gap: 4px;
+      z-index: 2;
+    }
+
+    .cam-mini-bar button {
+      padding: 4px 7px;
+      font-size: 0.7rem;
+      background: rgba(7, 11, 20, 0.85);
+    }
+
+    .readout-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      background: #09101d;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    select, button {
+      background: #162238;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    button:hover, select:hover { border-color: #38bdf8; }
+    button.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    button.primary {
+      background: #0284c7;
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      padding: 9px 12px;
+      width: 100%;
+    }
+
+    .joint-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+
+    .joint-pill {
+      padding: 4px 7px;
+      font-size: 0.71rem;
+      border-radius: 6px;
+    }
+
+    .fine-box {
+      background: #09101d;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.74rem;
+    }
+
+    .fine-box label {
+      display: flex;
+      justify-content: space-between;
+      color: #94a3b8;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+    }
+
+    .hint-text {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      line-height: 1.35;
+    }
+
+    /* Categorías y sugerencias de poses debajo del bloque del maniquí */
+    .side-box {
+      background: #0d1526;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .side-box h2 {
+      font-size: 0.78rem;
+      color: #38bdf8;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .browse-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .browse-list button {
+      padding: 5px 8px;
+      font-size: 0.73rem;
+    }
+
+    .suggestions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .suggestion-item {
+      background: #09101d;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .suggestion-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    .suggestion-meta {
+      font-size: 0.72rem;
+      color: #2dd4bf;
+    }
+
+    /* Espacio reservado vacío a la derecha para futuras imágenes de referencia */
+    .reference-slot {
+      min-height: calc(100vh - 86px);
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>Pose Studio 3D</span>
+    </div>
+    <nav class="nav-tabs" id="modeTabs">
+      <button class="nav-tab active" data-mode="pose">Buscar Pose</button>
+      <button class="nav-tab" data-mode="head">Cabeza / Cráneo</button>
+      <button class="nav-tab" data-mode="angle">Ángulos</button>
+      <button class="nav-tab" data-mode="keywords">Categorías</button>
+      <button class="nav-tab" data-mode="skelly">Esqueleto 13</button>
+    </nav>
+    <span class="privacy-badge">Proyecto Integrador</span>
+  </header>
+
+  <div class="main-layout">
+    <div class="left-column">
+      <!-- Bloque compacto del maniquí y controles -->
+      <aside class="studio-side">
+        <div class="mini-canvas-wrap">
+          <div class="cam-mini-bar">
+            <button data-view="front">Frente</button>
+            <button data-view="side">Lado</button>
+            <button data-view="back">Espalda</button>
+          </div>
+          <canvas id="sceneCanvas"></canvas>
+        </div>
+
+        <div class="readout-row">
+          <span id="yprReadout">Y 0° · P 0° · R 0°</span>
+          <span id="jointsCountLabel" style="color:#38bdf8;">13/13 libres</span>
+        </div>
+
+        <div class="controls-grid">
+          <select id="presetSelect" title="Pose inicial">
+            <option value="">Pose inicial…</option>
+            <option value="standing">De pie / Neutral</option>
+            <option value="sitting">Sentado</option>
+            <option value="arms_up">Brazos arriba</option>
+            <option value="lunge">Zancada / Paso</option>
+            <option value="crouch">Agachado</option>
+          </select>
+
+          <select id="viewModeSelect" title="Ángulo de cámara">
+            <option value="any">Cualquier vista</option>
+            <option value="match">Coincidir vista</option>
+          </select>
+        </div>
+
+        <div class="controls-grid">
+          <button id="lockAllBtn">Bloquear todo</button>
+          <button id="clearLocksBtn">Limpiar bloqueos</button>
+        </div>
+
+        <div class="controls-grid">
+          <button id="mirrorBtn">Espejo I/D</button>
+          <button id="resetBtn">Restablecer</button>
+        </div>
+
+        <div class="joint-pills" id="jointPills"></div>
+
+        <div class="fine-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong id="selectedJointTitle" style="color:#38bdf8;">Cuello</strong>
+            <button id="toggleLockSelectedBtn" style="padding:2px 7px;font-size:0.7rem;">Bloquear</button>
+          </div>
+          <label><span>Pitch</span><span id="pVal">0°</span></label>
+          <input id="pSlider" type="range" min="-175" max="175" value="0" />
+          <label><span>Roll</span><span id="rVal">0°</span></label>
+          <input id="rSlider" type="range" min="-175" max="175" value="0" />
+          <label><span>Yaw</span><span id="yVal">0°</span></label>
+          <input id="ySlider" type="range" min="-175" max="175" value="0" />
+        </div>
+
+        <p class="hint-text" id="statusHint">
+          Perfil = adelante/atrás · Frente = lados · Arrastra punto o miembro.
+        </p>
+
+        <!-- Botón de Buscar poses hasta abajo del bloque del maniquí -->
+        <button id="searchBtn" class="primary">Buscar poses</button>
+      </aside>
+
+      <!-- Categorías de referencia debajo del bloque del maniquí -->
+      <section class="side-box">
+        <h2>Categorías de referencia</h2>
+        <div class="browse-list" id="categoryButtons"></div>
+      </section>
+
+      <!-- Poses sugeridas que se aplican directo al maniquí -->
+      <section class="side-box" id="suggestionsBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2>Poses sugeridas</h2>
+          <span id="suggestionFilterText" style="font-size:0.72rem;color:#94a3b8;">Todas</span>
+        </div>
+        <div class="suggestions-list" id="suggestionsList"></div>
+      </section>
+    </div>
+
+    <!-- Espacio reservado vacío para cuando se carguen las imágenes de referencia -->
+    <main id="referenceImagesArea" class="reference-slot" aria-label="Área de imágenes de referencia"></main>
+  </div>
+
+  <script type="module">
+    import * as THREE from "https://esm.sh/three@0.169.0";
+    import { OrbitControls } from "https://esm.sh/three@0.169.0/examples/jsm/controls/OrbitControls.js";
+
+    const JOINTS = [
+      { id: "neck", label: "Cuello" },
+      { id: "shoulder_l", label: "Hombro I" },
+      { id: "shoulder_r", label: "Hombro D" },
+      { id: "elbow_l", label: "Codo I" },
+      { id: "elbow_r", label: "Codo D" },
+      { id: "wrist_l", label: "Muñeca I" },
+      { id: "wrist_r", label: "Muñeca D" },
+      { id: "hip_l", label: "Cadera I" },
+      { id: "hip_r", label: "Cadera D" },
+      { id: "knee_l", label: "Rodilla I" },
+      { id: "knee_r", label: "Rodilla D" },
+      { id: "ankle_l", label: "Tobillo I" },
+      { id: "ankle_r", label: "Tobillo D" }
+    ];
+
+    const CATEGORIES = [
+      "Sentado",
+      "De pie",
+      "Acostado",
+      "Agachado",
+      "Corriendo",
+      "Caminando",
+      "Saltando",
+      "Acción",
+      "Pelea",
+      "Baile"
+    ];
+
+    const emptyPose = () => Object.fromEntries(JOINTS.map(j => [j.id, { p: 0, r: 0, y: 0 }]));
+
+    const PRESETS = {
+      standing: emptyPose(),
+      sitting: {
+        ...emptyPose(),
+        hip_l: { p: -90, r: 4, y: 0 },
+        hip_r: { p: -90, r: -4, y: 0 },
+        knee_l: { p: 90, r: 0, y: 0 },
+        knee_r: { p: 90, r: 0, y: 0 }
+      },
+      arms_up: {
+        ...emptyPose(),
+        shoulder_l: { p: -165, r: 8, y: 0 },
+        shoulder_r: { p: -165, r: -8, y: 0 }
+      },
+      lunge: {
+        ...emptyPose(),
+        hip_l: { p: -55, r: 0, y: 0 },
+        knee_l: { p: 65, r: 0, y: 0 },
+        hip_r: { p: 32, r: 0, y: 0 },
+        knee_r: { p: 18, r: 0, y: 0 },
+        shoulder_l: { p: 28, r: 8, y: 0 },
+        shoulder_r: { p: -28, r: -8, y: 0 }
+      },
+      crouch: {
+        ...emptyPose(),
+        hip_l: { p: -75, r: 10, y: 0 },
+        hip_r: { p: -75, r: -10, y: 0 },
+        knee_l: { p: 105, r: 0, y: 0 },
+        knee_r: { p: 105, r: 0, y: 0 },
+        shoulder_l: { p: -35, r: 16, y: 0 },
+        shoulder_r: { p: -35, r: -16, y: 0 }
+      }
+    };
+
+    const POSE_SUGGESTIONS = [
+      {
+        id: "fight-guard",
+        name: "Guardia de Pelea",
+        category: "Pelea",
+        pose: {
+          ...emptyPose(),
+          hip_l: { p: -28, r: 8, y: 0 },
+          knee_l: { p: 34, r: 0, y: 0 },
+          hip_r: { p: 18, r: -6, y: 0 },
+          knee_r: { p: 20, r: 0, y: 0 },
+          shoulder_r: { p: -68, r: -14, y: 0 },
+          elbow_r: { p: -82, r: 0, y: 0 },
+          shoulder_l: { p: -42, r: 14, y: 0 },
+          elbow_l: { p: -64, r: 0, y: 0 },
+          neck: { p: 8, r: 0, y: -12 }
+        }
+      },
+      {
+        id: "fight-jab",
+        name: "Golpe Recto / Jab",
+        category: "Pelea",
+        pose: {
+          ...emptyPose(),
+          hip_l: { p: -34, r: 6, y: 0 },
+          knee_l: { p: 38, r: 0, y: 0 },
+          shoulder_r: { p: -88, r: -10, y: 0 },
+          elbow_r: { p: -12, r: 0, y: 0 },
+          shoulder_l: { p: -45, r: 16, y: 0 },
+          elbow_l: { p: -78, r: 0, y: 0 }
+        }
+      },
+      {
+        id: "sit-base",
+        name: "Sentado Estable",
+        category: "Sentado",
+        pose: PRESETS.sitting
+      },
+      {
+        id: "stand-base",
+        name: "De Pie Neutral",
+        category: "De pie",
+        pose: PRESETS.standing
+      },
+      {
+        id: "lie-base",
+        name: "Acostado / Reposo",
+        category: "Acostado",
+        pose: {
+          ...emptyPose(),
+          hip_l: { p: -8, r: 6, y: 0 },
+          hip_r: { p: -8, r: -6, y: 0 },
+          shoulder_l: { p: -12, r: 14, y: 0 },
+          shoulder_r: { p: -12, r: -14, y: 0 }
+        }
+      },
+      {
+        id: "crouch-base",
+        name: "Agachado Bajo",
+        category: "Agachado",
+        pose: PRESETS.crouch
+      },
+      {
+        id: "run-stride",
+        name: "Zancada Corriendo",
+        category: "Corriendo",
+        pose: {
+          ...emptyPose(),
+          hip_l: { p: -65, r: 0, y: 0 },
+          knee_l: { p: 80, r: 0, y: 0 },
+          hip_r: { p: 42, r: 0, y: 0 },
+          knee_r: { p: 45, r: 0, y: 0 },
+          shoulder_l: { p: 45, r: 8, y: 0 },
+          shoulder_r: { p: -55, r: -8, y: 0 }
+        }
+      },
+      {
+        id: "walk-step",
+        name: "Paso Caminando",
+        category: "Caminando",
+        pose: PRESETS.lunge
+      },
+      {
+        id: "jump-reach",
+        name: "Salto Impulso",
+        category: "Saltando",
+        pose: {
+          ...emptyPose(),
+          shoulder_l: { p: -145, r: 14, y: 0 },
+          shoulder_r: { p: -145, r: -14, y: 0 },
+          knee_l: { p: 36, r: 0, y: 0 },
+          knee_r: { p: 36, r: 0, y: 0 }
+        }
+      },
+      {
+        id: "action-reach",
+        name: "Alcance Arriba",
+        category: "Acción",
+        pose: PRESETS.arms_up
+      },
+      {
+        id: "dance-twist",
+        name: "Pose de Baile",
+        category: "Baile",
+        pose: {
+          ...emptyPose(),
+          neck: { p: -8, r: 10, y: 20 },
+          shoulder_l: { p: -92, r: 22, y: 0 },
+          shoulder_r: { p: -25, r: -35, y: 0 },
+          hip_r: { p: -26, r: -10, y: 0 },
+          knee_r: { p: 32, r: 0, y: 0 }
+        }
+      }
+    ];
+
+    let pose = emptyPose();
+    let locked = Object.fromEntries(JOINTS.map(j => [j.id, false]));
+    let selected = "neck";
+    let hovered = null;
+    let selectedCategory = null;
+
+    const canvas = document.getElementById("sceneCanvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    camera.position.set(0, 1.32, 3.65);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.target.set(0, 1.0, 0);
+    controls.enableDamping = true;
+
+    scene.add(new THREE.AmbientLight(0xbfd7ff, 0.72));
+    const keyLight = new THREE.DirectionalLight(0xf0f9ff, 1.85);
+    keyLight.position.set(2.4, 4.2, 3.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
+    rimLight.position.set(-2.6, 2.2, -2.5);
+    scene.add(rimLight);
+
+    const floorMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(8, 8),
+      new THREE.ShadowMaterial({ opacity: 0.35 })
+    );
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.receiveShadow = true;
+    scene.add(floorMesh);
+
+    const grid = new THREE.GridHelper(4.4, 18, 0x38bdf8, 0x1a2740);
+    grid.position.y = 0.001;
+    scene.add(grid);
+
+    const boneMat = new THREE.MeshStandardMaterial({ color: 0xe6edf7, roughness: 0.52, metalness: 0.05 });
+    const accentBoneMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.58, metalness: 0.06 });
+    const nodeMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.32, metalness: 0.12 });
+    const hoverMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x0284c7, emissiveIntensity: 0.5, roughness: 0.25 });
+    const activeMat = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x0f766e, emissiveIntensity: 0.7, roughness: 0.22 });
+    const lockedMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x92400e, emissiveIntensity: 0.45, roughness: 0.3 });
+
+    const pivots = {};
+    const nodes = {};
+    const pickables = [];
+
+    function shadeMesh(mesh, jointId = null) {
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      if (jointId) {
+        mesh.userData.jointId = jointId;
+        pickables.push(mesh);
+      }
+      return mesh;
+    }
+
+    function bone(len, rad = 0.036, mat = boneMat, jointId = null) {
+      const m = new THREE.Mesh(new THREE.CapsuleGeometry(rad, Math.max(0.02, len - rad * 2), 8, 16), mat);
+      m.position.y = -len / 2;
+      return shadeMesh(m, jointId);
+    }
+
+    function node(id, size = 0.062) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(size, 16, 16), nodeMat.clone());
+      m.userData.jointId = id;
+      m.castShadow = true;
+      m.receiveShadow = true;
+      nodes[id] = m;
+      pickables.push(m);
+      return m;
+    }
+
+    const root = new THREE.Group();
+    root.position.y = 0.94;
+    scene.add(root);
+
+    const pelvis = shadeMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.115, 0.12, 18), accentBoneMat));
+    pelvis.scale.set(1.08, 1.0, 0.78);
+    root.add(pelvis);
+
+    const torso = shadeMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.125, 0.45, 20), boneMat));
+    torso.scale.set(1.12, 1.0, 0.72);
+    torso.position.y = 0.285;
+    root.add(torso);
+
+    const neckP = new THREE.Group();
+    neckP.position.set(0, 0.535, 0);
+    neckP.add(node("neck", 0.052));
+    neckP.add(bone(0.095, 0.041, accentBoneMat, "neck"));
+
+    const skullGroup = new THREE.Group();
+    skullGroup.position.set(0, 0.205, -0.008);
+
+    const craniumDome = shadeMesh(new THREE.Mesh(new THREE.SphereGeometry(0.118, 22, 22), boneMat), "neck");
+    craniumDome.scale.set(0.88, 1.02, 1.12);
+    craniumDome.position.set(0, 0.025, -0.005);
+    skullGroup.add(craniumDome);
+
+    const jawBlock = shadeMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.056, 0.105, 16), accentBoneMat), "neck");
+    jawBlock.scale.set(0.95, 1.0, 0.92);
+    jawBlock.position.set(0, -0.068, 0.015);
+    skullGroup.add(jawBlock);
+
+    neckP.add(skullGroup);
+    pivots.neck = neckP;
+    root.add(neckP);
+
+    function addArm(side) {
+      const s = side === "l" ? 1 : -1;
+      const sh = new THREE.Group();
+      sh.position.set(s * 0.235, 0.475, 0);
+      sh.add(node(`shoulder_${side}`, 0.058));
+      sh.add(bone(0.29, 0.042, boneMat, `shoulder_${side}`));
+
+      const el = new THREE.Group();
+      el.position.set(0, -0.30, 0);
+      el.add(node(`elbow_${side}`, 0.052));
+      el.add(bone(0.26, 0.036, accentBoneMat, `elbow_${side}`));
+
+      const wr = new THREE.Group();
+      wr.position.set(0, -0.27, 0);
+      wr.add(node(`wrist_${side}`, 0.048));
+
+      const palm = shadeMesh(new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 16), boneMat), `wrist_${side}`);
+      palm.scale.set(0.58, 1.38, 0.92);
+      palm.position.set(0, -0.068, 0.008);
+      wr.add(palm);
+
+      el.add(wr);
+      sh.add(el);
+      root.add(sh);
+      pivots[`shoulder_${side}`] = sh;
+      pivots[`elbow_${side}`] = el;
+      pivots[`wrist_${side}`] = wr;
+    }
+
+    function addLeg(side) {
+      const s = side === "l" ? 1 : -1;
+      const hp = new THREE.Group();
+      hp.position.set(s * 0.105, -0.045, 0);
+      hp.add(node(`hip_${side}`, 0.06));
+      hp.add(bone(0.435, 0.05, boneMat, `hip_${side}`));
+
+      const kn = new THREE.Group();
+      kn.position.set(0, -0.445, 0);
+      kn.add(node(`knee_${side}`, 0.054));
+      kn.add(bone(0.415, 0.043, accentBoneMat, `knee_${side}`));
+
+      const an = new THREE.Group();
+      an.position.set(0, -0.425, 0);
+      an.add(node(`ankle_${side}`, 0.048));
+
+      const foot = shadeMesh(new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.05, 0.225), boneMat), `ankle_${side}`);
+      foot.position.set(0, -0.032, 0.07);
+      an.add(foot);
+
+      kn.add(an);
+      hp.add(kn);
+      root.add(hp);
+      pivots[`hip_${side}`] = hp;
+      pivots[`knee_${side}`] = kn;
+      pivots[`ankle_${side}`] = an;
+    }
+
+    addArm("l"); addArm("r");
+    addLeg("l"); addLeg("r");
+
+    const toRad = THREE.MathUtils.degToRad;
+    const clampAngle = v => Math.max(-175, Math.min(175, Math.round(v)));
+
+    function syncRig() {
+      JOINTS.forEach(({ id }) => {
+        const { p, r, y } = pose[id];
+        pivots[id].rotation.set(toRad(p), toRad(y), toRad(r));
+        const n = nodes[id];
+        if (locked[id]) {
+          n.material = lockedMat;
+          n.scale.setScalar(1.06);
+        } else if (id === selected) {
+          n.material = activeMat;
+          n.scale.setScalar(1.18);
+        } else if (id === hovered) {
+          n.material = hoverMat;
+          n.scale.setScalar(1.12);
+        } else {
+          n.material = nodeMat;
+          n.scale.setScalar(1.0);
+        }
+      });
+
+      const cur = pose[selected];
+      document.getElementById("yprReadout").textContent = `Y ${cur.y}° · P ${cur.p}° · R ${cur.r}°`;
+      const unlockedCount = JOINTS.filter(j => !locked[j.id]).length;
+      document.getElementById("jointsCountLabel").textContent = `${unlockedCount}/${JOINTS.length} libres`;
+    }
+
+    const jointPillsEl = document.getElementById("jointPills");
+    const selectedJointTitleEl = document.getElementById("selectedJointTitle");
+    const toggleLockSelectedBtn = document.getElementById("toggleLockSelectedBtn");
+    const pSlider = document.getElementById("pSlider");
+    const rSlider = document.getElementById("rSlider");
+    const ySlider = document.getElementById("ySlider");
+    const pVal = document.getElementById("pVal");
+    const rVal = document.getElementById("rVal");
+    const yVal = document.getElementById("yVal");
+
+    function updateUI() {
+      const item = JOINTS.find(j => j.id === selected);
+      const v = pose[selected];
+      selectedJointTitleEl.textContent = `${item.label}${locked[selected] ? " (Bloqueado)" : ""}`;
+      toggleLockSelectedBtn.textContent = locked[selected] ? "Desbloquear" : "Bloquear";
+      pSlider.value = v.p; rSlider.value = v.r; ySlider.value = v.y;
+      pVal.textContent = `${v.p}°`; rVal.textContent = `${v.r}°`; yVal.textContent = `${v.y}°`;
+
+      document.querySelectorAll(".joint-pill").forEach(btn => {
+        const jid = btn.dataset.id;
+        btn.classList.toggle("active", jid === selected);
+        btn.style.borderColor = locked[jid] ? "#f59e0b" : "";
+      });
+      syncRig();
+    }
+
+    function applyPoseToMannequin(targetPose) {
+      JOINTS.forEach(({ id }) => {
+        if (!locked[id] && targetPose[id]) {
+          pose[id] = { ...targetPose[id] };
+        }
+      });
+      updateUI();
+      renderSuggestions();
+    }
+
+    JOINTS.forEach(j => {
+      const btn = document.createElement("button");
+      btn.className = "joint-pill";
+      btn.dataset.id = j.id;
+      btn.textContent = j.label;
+      btn.onclick = () => { selected = j.id; updateUI(); };
+      jointPillsEl.appendChild(btn);
+    });
+
+    [[pSlider, "p"], [rSlider, "r"], [ySlider, "y"]].forEach(([sl, k]) => {
+      sl.oninput = () => {
+        if (locked[selected]) return;
+        pose[selected][k] = Number(sl.value);
+        updateUI();
+      };
+    });
+
+    toggleLockSelectedBtn.onclick = () => {
+      locked[selected] = !locked[selected];
+      updateUI();
+    };
+
+    document.getElementById("lockAllBtn").onclick = () => {
+      JOINTS.forEach(j => { locked[j.id] = true; });
+      updateUI();
+    };
+
+    document.getElementById("clearLocksBtn").onclick = () => {
+      JOINTS.forEach(j => { locked[j.id] = false; });
+      updateUI();
+    };
+
+    document.getElementById("presetSelect").onchange = e => {
+      const key = e.target.value;
+      if (!PRESETS[key]) return;
+      applyPoseToMannequin(PRESETS[key]);
+    };
+
+    document.querySelectorAll("[data-view]").forEach(btn => {
+      btn.onclick = () => {
+        const v = btn.dataset.view;
+        controls.target.set(0, 1.0, 0);
+        if (v === "front") camera.position.set(0, 1.32, 3.65);
+        if (v === "side") camera.position.set(3.65, 1.32, 0);
+        if (v === "back") camera.position.set(0, 1.32, -3.65);
+        controls.update();
+      };
+    });
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const camDir = new THREE.Vector3();
+    let draggingJoint = null;
+    let lastClientX = 0;
+    let lastClientY = 0;
+
+    function setPointerNdc(e) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    canvas.addEventListener("pointerdown", e => {
+      setPointerNdc(e);
+      raycaster.setFromCamera(pointer, camera);
+      const hit = raycaster.intersectObjects(pickables, false)[0];
+      if (!hit || !hit.object.userData.jointId) return;
+
+      const jid = hit.object.userData.jointId;
+      selected = jid;
+      updateUI();
+      if (locked[jid]) return;
+
+      draggingJoint = jid;
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      controls.enabled = false;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", e => {
+      setPointerNdc(e);
+      raycaster.setFromCamera(pointer, camera);
+
+      if (!draggingJoint) {
+        const hit = raycaster.intersectObjects(pickables, false)[0];
+        const nextHover = hit ? hit.object.userData.jointId : null;
+        if (nextHover !== hovered) {
+          hovered = nextHover;
+          canvas.style.cursor = hovered ? "grab" : "default";
+          syncRig();
+        }
+        return;
+      }
+
+      canvas.style.cursor = "grabbing";
+      const dx = e.clientX - lastClientX;
+      const dy = e.clientY - lastClientY;
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+
+      camera.getWorldDirection(camDir);
+      const sideFactor = Math.abs(camDir.x);
+      const frontFactor = Math.abs(camDir.z);
+
+      const cur = pose[draggingJoint];
+      const pitchDelta = (-dy * 0.8) + (dx * sideFactor * 0.8 * (camDir.x >= 0 ? -1 : 1));
+      const rollDelta = (-dx * frontFactor * 0.9 * (camDir.z >= 0 ? 1 : -1));
+
+      pose[draggingJoint] = {
+        p: clampAngle(cur.p + pitchDelta),
+        r: clampAngle(cur.r + rollDelta),
+        y: cur.y
+      };
+      updateUI();
+    });
+
+    function endDrag(e) {
+      if (!draggingJoint) return;
+      draggingJoint = null;
+      canvas.style.cursor = hovered ? "grab" : "default";
+      controls.enabled = true;
+      if (canvas.hasPointerCapture(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId);
+      }
+      renderSuggestions();
+    }
+
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+
+    document.getElementById("resetBtn").onclick = () => {
+      applyPoseToMannequin(emptyPose());
+    };
+
+    document.getElementById("mirrorBtn").onclick = () => {
+      ["shoulder", "elbow", "wrist", "hip", "knee", "ankle"].forEach(part => {
+        const lId = `${part}_l`;
+        const rId = `${part}_r`;
+        if (locked[lId] || locked[rId]) return;
+        const l = { ...pose[lId] };
+        const r = { ...pose[rId] };
+        pose[lId] = { p: r.p, r: -r.r, y: -r.y };
+        pose[rId] = { p: l.p, r: -l.r, y: -l.y };
+      });
+      if (!locked.neck) {
+        pose.neck.r = -pose.neck.r;
+        pose.neck.y = -pose.neck.y;
+      }
+      updateUI();
+      renderSuggestions();
+    };
+
+    function similarityScore(a, b) {
+      let diff = 0, count = 0;
+      JOINTS.forEach(({ id }) => {
+        if (locked[id]) return;
+        ["p", "r", "y"].forEach(ax => {
+          diff += Math.abs(a[id][ax] - b[id][ax]);
+          count++;
+        });
+      });
+      if (count === 0) return 100;
+      return Math.max(0, Math.round(100 - (diff / count / 175) * 100));
+    }
+
+    const suggestionsListEl = document.getElementById("suggestionsList");
+    const suggestionFilterTextEl = document.getElementById("suggestionFilterText");
+
+    function renderSuggestions() {
+      const baseList = selectedCategory
+        ? POSE_SUGGESTIONS.filter(item => item.category === selectedCategory)
+        : POSE_SUGGESTIONS;
+
+      suggestionFilterTextEl.textContent = selectedCategory || "Todas";
+
+      const ranked = baseList
+        .map(item => ({ ...item, score: similarityScore(pose, item.pose) }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 4);
+
+      suggestionsListEl.innerHTML = "";
+      ranked.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "suggestion-item";
+        row.innerHTML = `
+          <div>
+            <div class="suggestion-name">${item.name}</div>
+            <div class="suggestion-meta">${item.category} · ${item.score}% similar</div>
+          </div>
+          <button>Aplicar</button>
+        `;
+        row.querySelector("button").onclick = () => {
+          applyPoseToMannequin(item.pose);
+        };
+        suggestionsListEl.appendChild(row);
+      });
+    }
+
+    document.getElementById("searchBtn").onclick = () => {
+      renderSuggestions();
+      const firstMatch = suggestionsListEl.querySelector("button");
+      if (firstMatch && selectedCategory) {
+        applyPoseToMannequin(
+          POSE_SUGGESTIONS.find(p => p.category === selectedCategory)?.pose || emptyPose()
+        );
+      }
+      document.getElementById("suggestionsBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      window.dispatchEvent(new CustomEvent("pose-search-requested", {
+        detail: { pose: structuredClone(pose), category: selectedCategory }
+      }));
+    };
+
+    const categoryButtonsEl = document.getElementById("categoryButtons");
+    CATEGORIES.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.textContent = cat;
+      btn.onclick = () => {
+        if (selectedCategory === cat) {
+          selectedCategory = null;
+          btn.classList.remove("active");
+        } else {
+          selectedCategory = cat;
+          categoryButtonsEl.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.textContent === cat));
+          const matchingPose = POSE_SUGGESTIONS.find(p => p.category === cat);
+          if (matchingPose) {
+            applyPoseToMannequin(matchingPose.pose);
+          }
+        }
+        renderSuggestions();
+      };
+      categoryButtonsEl.appendChild(btn);
+    });
+
+    document.querySelectorAll("#modeTabs .nav-tab").forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll("#modeTabs .nav-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const mode = tab.dataset.mode;
+        if (mode === "head") {
+          selected = "neck";
+          camera.position.set(0, 1.52, 2.1);
+          controls.target.set(0, 1.42, 0);
+          controls.update();
+          updateUI();
+        } else if (mode === "skelly" || mode === "pose" || mode === "angle") {
+          camera.position.set(0, 1.32, 3.65);
+          controls.target.set(0, 1.0, 0);
+          controls.update();
+        } else if (mode === "keywords") {
+          categoryButtonsEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      };
+    });
+
+    function onResize() {
+      const w = canvas.parentElement.clientWidth;
+      const h = canvas.parentElement.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", onResize);
+    onResize();
+    updateUI();
+    renderSuggestions();
+
+    (function loop() {
+      requestAnimationFrame(loop);
+      controls.update();
+      renderer.render(scene, camera);
+    })();
+  </script>
+</body>
+</html>

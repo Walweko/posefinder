@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Estudio de Poses 3D — 13 Puntos</title>
+  <title>Pose Finder — 13 Puntos</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -70,21 +70,28 @@
       border-radius: 999px;
     }
 
-    /* Layout principal: columna izquierda + espacio amplio vacío a la derecha */
+    /* Layout principal de 3 columnas: izquierda (maniquí), centro (buscar + resultados), derecha (imagen / video / en vivo) */
     .main-layout {
       flex: 1;
       display: grid;
-      grid-template-columns: 340px 1fr;
+      grid-template-columns: 340px 1fr 320px;
       gap: 16px;
       padding: 16px;
       align-items: start;
+    }
+
+    @media (max-width: 1200px) {
+      .main-layout { grid-template-columns: 340px 1fr; }
+      .right-column { grid-column: 1 / -1; }
     }
 
     @media (max-width: 980px) {
       .main-layout { grid-template-columns: 1fr; }
     }
 
-    .left-column {
+    .left-column,
+    .center-column,
+    .right-column {
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -151,7 +158,7 @@
       gap: 6px;
     }
 
-    select, button {
+    select, button, input[type="text"] {
       background: #162238;
       color: #e2e8f0;
       border: 1px solid rgba(148, 163, 184, 0.25);
@@ -161,7 +168,12 @@
       cursor: pointer;
     }
 
-    button:hover, select:hover { border-color: #38bdf8; }
+    input[type="text"] {
+      cursor: text;
+      width: 100%;
+    }
+
+    button:hover, select:hover, input[type="text"]:hover { border-color: #38bdf8; }
     button.active {
       background: rgba(56, 189, 248, 0.22);
       border-color: #38bdf8;
@@ -176,6 +188,10 @@
       font-weight: 600;
       padding: 9px 12px;
       width: 100%;
+    }
+
+    button.primary:hover {
+      background: #0369a1;
     }
 
     .joint-pills {
@@ -277,17 +293,125 @@
       color: #2dd4bf;
     }
 
-    /* Espacio reservado vacío a la derecha para futuras imágenes de referencia */
+    /* Columna central: barra "Buscar" arriba + área de resultados de imágenes abajo */
+    .search-bar-box {
+      background: #0d1526;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-bar-header h2 {
+      font-size: 0.82rem;
+      color: #38bdf8;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .search-bar-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
     .reference-slot {
-      min-height: calc(100vh - 86px);
+      min-height: calc(100vh - 175px);
       width: 100%;
+      background: #0b1220;
+      border: 1px dashed rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    /* Columna derecha: Imagen, Video y Video en vivo */
+    .media-card {
+      background: #0d1526;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .media-card h2 {
+      font-size: 0.78rem;
+      color: #38bdf8;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .media-preview-box {
+      width: 100%;
+      height: 150px;
+      border-radius: 8px;
+      background: #09101d;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .media-preview-box img,
+    .media-preview-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .media-placeholder {
+      font-size: 0.72rem;
+      color: #64748b;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #162238;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .file-btn:hover {
+      border-color: #38bdf8;
+    }
+
+    .file-btn input[type="file"] {
+      display: none;
+    }
+
+    .status-pill {
+      font-size: 0.71rem;
+      color: #94a3b8;
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <span>Pose Studio 3D</span>
+      <span>Pose Finder</span>
     </div>
     <nav class="nav-tabs" id="modeTabs">
       <button class="nav-tab active" data-mode="pose">Buscar Pose</button>
@@ -300,6 +424,7 @@
   </header>
 
   <div class="main-layout">
+    <!-- Columna izquierda: maniquí intacto -->
     <div class="left-column">
       <!-- Bloque compacto del maniquí y controles -->
       <aside class="studio-side">
@@ -382,8 +507,70 @@
       </section>
     </div>
 
-    <!-- Espacio reservado vacío para cuando se carguen las imágenes de referencia -->
-    <main id="referenceImagesArea" class="reference-slot" aria-label="Área de imágenes de referencia"></main>
+    <!-- Columna central: barra "Buscar" arriba + área de resultados de imágenes abajo -->
+    <section class="center-column">
+      <div class="search-bar-box" id="poseSearchBar">
+        <div class="search-bar-header">
+          <h2>Buscar</h2>
+          <span id="activeQueryMeta" style="font-size:0.72rem;color:#94a3b8;">Buscar por pose actual</span>
+        </div>
+        <div class="search-bar-row">
+          <input
+            id="poseSearchInput"
+            type="text"
+            placeholder="Etiqueta o filtro opcional de pose (ej. pelea, sentado, paso)…"
+          />
+          <button id="centerSearchBtn" class="primary" style="width:auto;padding:7px 14px;">Buscar</button>
+        </div>
+      </div>
+
+      <main id="referenceImagesArea" class="reference-slot" aria-label="Resultados de imágenes por pose"></main>
+    </section>
+
+    <!-- Columna derecha: subir imagen, subir video y video en vivo -->
+    <aside class="right-column" aria-label="Entrada por imagen, video y video en vivo">
+      <!-- Buscar por imagen -->
+      <section class="media-card">
+        <h2>Buscar por imagen</h2>
+        <div class="media-preview-box">
+          <span id="imgPlaceholder" class="media-placeholder">Sube una imagen para copiar la pose al maniquí</span>
+          <img id="uploadedImgPreview" alt="Vista previa de imagen" />
+        </div>
+        <label class="file-btn">
+          <span>Subir imagen</span>
+          <input id="imageFileInput" type="file" accept="image/*" />
+        </label>
+        <span id="imgStatusText" class="status-pill">Sin imagen cargada</span>
+      </section>
+
+      <!-- Buscar por video (no en vivo) -->
+      <section class="media-card">
+        <h2>Buscar por video</h2>
+        <div class="media-preview-box">
+          <span id="vidPlaceholder" class="media-placeholder">Sube un video para detectar su pose y reflejarla</span>
+          <video id="uploadedVideoPreview" controls muted playsinline></video>
+        </div>
+        <label class="file-btn">
+          <span>Subir video</span>
+          <input id="videoFileInput" type="file" accept="video/*" />
+        </label>
+        <span id="videoStatusText" class="status-pill">Sin video cargado</span>
+      </section>
+
+      <!-- Video en vivo (visión por computadora) -->
+      <section class="media-card">
+        <h2>Video en vivo</h2>
+        <div class="media-preview-box">
+          <span id="livePlaceholder" class="media-placeholder">Cámara detenida · Visión por computadora en vivo</span>
+          <video id="liveCameraVideo" autoplay muted playsinline></video>
+        </div>
+        <div class="controls-grid">
+          <button id="startLiveCamBtn" class="primary">Iniciar en vivo</button>
+          <button id="stopLiveCamBtn">Terminar en vivo</button>
+        </div>
+        <span id="liveCamStatusText" class="status-pill">Listo para iniciar cámara</span>
+      </section>
+    </aside>
   </div>
 
   <script type="module">
@@ -811,6 +998,12 @@
       renderSuggestions();
     }
 
+    /* Permite que módulos externos (imagen, video o visión por computadora en vivo) imiten una pose en el maniquí */
+    window.applyDetectedPose = (detectedPose) => {
+      if (!detectedPose || typeof detectedPose !== "object") return;
+      applyPoseToMannequin(detectedPose);
+    };
+
     JOINTS.forEach(j => {
       const btn = document.createElement("button");
       btn.className = "joint-pill";
@@ -1010,7 +1203,7 @@
       });
     }
 
-    document.getElementById("searchBtn").onclick = () => {
+    function triggerPoseSearch(source = "pose") {
       renderSuggestions();
       const firstMatch = suggestionsListEl.querySelector("button");
       if (firstMatch && selectedCategory) {
@@ -1018,11 +1211,113 @@
           POSE_SUGGESTIONS.find(p => p.category === selectedCategory)?.pose || emptyPose()
         );
       }
-      document.getElementById("suggestionsBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const queryText = document.getElementById("poseSearchInput").value.trim();
+      document.getElementById("activeQueryMeta").textContent =
+        queryText ? `Filtro: "${queryText}"` : (selectedCategory || "Pose actual");
+
       window.dispatchEvent(new CustomEvent("pose-search-requested", {
-        detail: { pose: structuredClone(pose), category: selectedCategory }
+        detail: {
+          source,
+          queryText,
+          category: selectedCategory,
+          pose: structuredClone(pose)
+        }
+      }));
+    }
+
+    document.getElementById("searchBtn").onclick = () => {
+      document.getElementById("suggestionsBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      triggerPoseSearch("mannequin-button");
+    };
+
+    document.getElementById("centerSearchBtn").onclick = () => {
+      triggerPoseSearch("center-bar");
+    };
+
+    document.getElementById("poseSearchInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") triggerPoseSearch("center-input");
+    });
+
+    /* Controles de entrada: Imagen, Video y Video en vivo */
+    const imageFileInput = document.getElementById("imageFileInput");
+    const uploadedImgPreview = document.getElementById("uploadedImgPreview");
+    const imgPlaceholder = document.getElementById("imgPlaceholder");
+    const imgStatusText = document.getElementById("imgStatusText");
+
+    imageFileInput.onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      uploadedImgPreview.src = URL.createObjectURL(file);
+      uploadedImgPreview.style.display = "block";
+      imgPlaceholder.style.display = "none";
+      imgStatusText.textContent = `Imagen: ${file.name}`;
+      window.dispatchEvent(new CustomEvent("pose-media-loaded", {
+        detail: { type: "image", file, element: uploadedImgPreview }
       }));
     };
+
+    const videoFileInput = document.getElementById("videoFileInput");
+    const uploadedVideoPreview = document.getElementById("uploadedVideoPreview");
+    const vidPlaceholder = document.getElementById("vidPlaceholder");
+    const videoStatusText = document.getElementById("videoStatusText");
+
+    videoFileInput.onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      uploadedVideoPreview.src = URL.createObjectURL(file);
+      uploadedVideoPreview.style.display = "block";
+      vidPlaceholder.style.display = "none";
+      videoStatusText.textContent = `Video: ${file.name}`;
+      window.dispatchEvent(new CustomEvent("pose-media-loaded", {
+        detail: { type: "video", file, element: uploadedVideoPreview }
+      }));
+    };
+
+    const startLiveCamBtn = document.getElementById("startLiveCamBtn");
+    const stopLiveCamBtn = document.getElementById("stopLiveCamBtn");
+    const liveCameraVideo = document.getElementById("liveCameraVideo");
+    const livePlaceholder = document.getElementById("livePlaceholder");
+    const liveCamStatusText = document.getElementById("liveCamStatusText");
+    let liveStream = null;
+
+    async function startLiveCamera() {
+      if (liveStream) return;
+      if (!navigator.mediaDevices?.getUserMedia) {
+        liveCamStatusText.textContent = "Cámara no disponible en este navegador";
+        return;
+      }
+      try {
+        liveStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        liveCameraVideo.srcObject = liveStream;
+        liveCameraVideo.style.display = "block";
+        livePlaceholder.style.display = "none";
+        startLiveCamBtn.classList.add("active");
+        stopLiveCamBtn.classList.remove("active");
+        liveCamStatusText.textContent = "En vivo · Listo para visión por computadora";
+        window.dispatchEvent(new CustomEvent("pose-live-camera-started", {
+          detail: { videoElement: liveCameraVideo, stream: liveStream }
+        }));
+      } catch {
+        liveCamStatusText.textContent = "Permiso de cámara denegado o no encontrado";
+      }
+    }
+
+    async function stopLiveCamera() {
+      if (liveStream) {
+        liveStream.getTracks().forEach(t => t.stop());
+        liveStream = null;
+      }
+      liveCameraVideo.srcObject = null;
+      liveCameraVideo.style.display = "none";
+      livePlaceholder.style.display = "block";
+      startLiveCamBtn.classList.remove("active");
+      stopLiveCamBtn.classList.add("active");
+      liveCamStatusText.textContent = "En vivo terminado";
+      window.dispatchEvent(new CustomEvent("pose-live-camera-stopped"));
+    }
+
+    startLiveCamBtn.onclick = startLiveCamera;
+    stopLiveCamBtn.onclick = stopLiveCamera;
 
     const categoryButtonsEl = document.getElementById("categoryButtons");
     CATEGORIES.forEach(cat => {

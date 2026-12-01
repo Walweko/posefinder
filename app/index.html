@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pose Finder — 13 Puntos</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>Pose Finder</span>
+    </div>
+    <nav class="nav-tabs" id="modeTabs">
+      <button class="nav-tab active" data-mode="pose">Buscar Pose</button>
+    </nav>
+    <span class="privacy-badge">Proyecto Integrador</span>
+  </header>
+
+  <div class="main-layout">
+    <!-- Columna izquierda: maniquí intacto -->
+    <div class="left-column">
+      <!-- Bloque compacto del maniquí y controles -->
+      <aside class="studio-side">
+        <div class="mini-canvas-wrap">
+          <div class="cam-mini-bar">
+            <button data-view="front">Frente</button>
+            <button data-view="side">Lado</button>
+            <button data-view="back">Espalda</button>
+          </div>
+          <canvas id="sceneCanvas"></canvas>
+        </div>
+
+        <div class="readout-row">
+          <span id="yprReadout">Y 0° · P 0° · R 0°</span>
+          <span id="jointsCountLabel" style="color:#38bdf8;">13/13 libres</span>
+        </div>
+
+        <div class="controls-grid">
+          <select id="presetSelect" title="Pose inicial">
+            <option value="">Pose inicial…</option>
+            <option value="standing">De pie / Neutral</option>
+            <option value="sitting">Sentado</option>
+            <option value="arms_up">Brazos arriba</option>
+            <option value="lunge">Zancada / Paso</option>
+            <option value="crouch">Agachado</option>
+          </select>
+
+          <select id="viewModeSelect" title="Ángulo de cámara">
+            <option value="any">Cualquier vista</option>
+            <option value="match">Coincidir vista</option>
+          </select>
+        </div>
+
+        <div class="controls-grid">
+          <button id="lockAllBtn">Bloquear todo</button>
+          <button id="clearLocksBtn">Limpiar bloqueos</button>
+        </div>
+
+        <div class="controls-grid">
+          <button id="mirrorBtn">Espejo I/D</button>
+          <button id="resetBtn">Restablecer</button>
+        </div>
+
+        <div class="joint-pills" id="jointPills"></div>
+
+        <div class="fine-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong id="selectedJointTitle" style="color:#38bdf8;">Cuello</strong>
+            <button id="toggleLockSelectedBtn" style="padding:2px 7px;font-size:0.7rem;">Bloquear</button>
+          </div>
+          <label><span>Pitch</span><span id="pVal">0°</span></label>
+          <input id="pSlider" type="range" min="-175" max="175" value="0" />
+          <label><span>Roll</span><span id="rVal">0°</span></label>
+          <input id="rSlider" type="range" min="-175" max="175" value="0" />
+          <label><span>Yaw</span><span id="yVal">0°</span></label>
+          <input id="ySlider" type="range" min="-175" max="175" value="0" />
+        </div>
+
+        <p class="hint-text" id="statusHint">
+          Arrastra una articulación o miembro para moverlo · Cambia de vista para ajustar la profundidad.
+        </p>
+
+        <!-- Botón de Buscar poses hasta abajo del bloque del maniquí -->
+        <button id="searchBtn" class="primary">Buscar poses</button>
+      </aside>
+
+      <!-- Categorías de referencia debajo del bloque del maniquí -->
+      <section class="side-box">
+        <h2>Categorías de referencia</h2>
+        <div class="browse-list" id="categoryButtons"></div>
+      </section>
+
+      <!-- Poses sugeridas que se aplican directo al maniquí -->
+      <section class="side-box" id="suggestionsBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2>Poses sugeridas</h2>
+          <span id="suggestionFilterText" style="font-size:0.72rem;color:#94a3b8;">Todas</span>
+        </div>
+        <div class="suggestions-list" id="suggestionsList"></div>
+      </section>
+    </div>
+
+    <!-- Columna central: barra "Buscar" arriba + área de resultados de imágenes abajo -->
+    <section class="center-column">
+      <div class="search-bar-box" id="poseSearchBar">
+        <div class="search-bar-header">
+          <h2>Buscar</h2>
+          <span id="activeQueryMeta" style="font-size:0.72rem;color:#94a3b8;">Buscar por pose actual</span>
+        </div>
+        <button id="centerSearchBtn" class="primary">Buscar poses parecidas</button>
+      </div>
+
+      <main id="referenceImagesArea" class="reference-slot" aria-label="Resultados de imágenes por pose"></main>
+    </section>
+
+    <!-- Columna derecha: subir imagen y subir video -->
+    <aside class="right-column" aria-label="Entrada por imagen y video">
+      <!-- Buscar por imagen -->
+      <section class="media-card">
+        <h2>Buscar por imagen</h2>
+        <div class="media-preview-box">
+          <span id="imgPlaceholder" class="media-placeholder">Sube una foto con una persona para buscar poses parecidas</span>
+          <img id="uploadedImgPreview" alt="Vista previa de imagen" />
+        </div>
+        <label class="file-btn">
+          <span>Subir imagen</span>
+          <input id="imageFileInput" type="file" accept="image/*" />
+        </label>
+        <button id="imageSearchBtn" class="primary" disabled>Buscar poses de esta imagen</button>
+        <span id="imgStatusText" class="status-pill">Sin imagen cargada</span>
+      </section>
+
+      <!-- Buscar por video (no en vivo) -->
+      <section class="media-card">
+        <h2>Buscar por video</h2>
+        <div class="media-preview-box">
+          <span id="vidPlaceholder" class="media-placeholder">Sube un video para detectar su pose y reflejarla</span>
+          <video id="uploadedVideoPreview" controls muted playsinline></video>
+        </div>
+        <label class="file-btn">
+          <span>Subir video</span>
+          <input id="videoFileInput" type="file" accept="video/*" />
+        </label>
+        <select id="videoToleranceSelect" title="Qué tan parecida debe ser la pose">
+          <option value="estricta">Coincidencia estricta</option>
+          <option value="normal" selected>Coincidencia normal</option>
+          <option value="amplia">Coincidencia amplia</option>
+        </select>
+        <button id="videoSearchBtn" class="primary" disabled>Buscar pose en el video</button>
+        <span id="videoStatusText" class="status-pill">Sin video cargado</span>
+      </section>
+
+    </aside>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

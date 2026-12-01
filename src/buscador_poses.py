@@ -1,4 +1,3 @@
-
 import argparse
 import hashlib
 import json
@@ -240,7 +239,7 @@ def buscar_pose(objetivo, indice, top=5, espejo=True, alpha=0.7, penal=1.0,
         if referencia["imagen"] in vistas or (excluir_imagen and Path(referencia["imagen"]).name == excluir_imagen):
             continue
         vistas.add(referencia["imagen"])
-        resultados.append(dict(referencia,
+        resultados.append(dict(referencia, id=int(indice["pos"][fila]),
             ruta=str(indice["carpeta_datos"] / referencia["imagen"]),
             distancia=float(dist[fila]), angulo_grados=float(ang[fila]),
             cobertura=float(cov[fila]), espejo=bool(esp[fila])))

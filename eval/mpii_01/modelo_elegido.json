@@ -1,0 +1,28 @@
+{
+  "variante": "yolo11s-pose",
+  "fase": "ajustado_B",
+  "criterio": "Mayor mAP50_95_pose entre modelos ajustados cumpliendo latencia objetivo.",
+  "checkpoint_origen": "/content/drive/MyDrive/PoseFinder/resultados/mpii_01/ajustes/yolo11s-pose_ajustado_B/weights/best.pt",
+  "peso_sha256": "e266b1340a924a8f4e842a0fb99cbdc150ac33dfd3bf03b91728d830365fc051",
+  "dataset_sha256": "9431c146da350d924128e80867818c6df302826e87c5b28d473af69e93f8cb43",
+  "metricas": {
+    "variante": "yolo11s-pose",
+    "fase": "ajustado_B",
+    "mAP50_pose": 0.9338986038305598,
+    "mAP50_95_pose": 0.6767546791405666,
+    "latencia_pred_media_ms": 12.515109421865844,
+    "latencia_pred_p95_ms": 15.242134400011762,
+    "parametros": 9902940,
+    "epocas_completadas": 40,
+    "peso_sha256": "e266b1340a924a8f4e842a0fb99cbdc150ac33dfd3bf03b91728d830365fc051",
+    "dataset_sha256": "9431c146da350d924128e80867818c6df302826e87c5b28d473af69e93f8cb43",
+    "gpu_benchmark": "Tesla T4"
+  },
+  "revision_manual": {
+    "revisadas": 0,
+    "minimo_20_pendiente": true
+  },
+  "prueba_final_evaluada": false,
+  "velocidad_aplicacion_evaluada": false,
+  "cumple_latencia_predict_media_en_colab": true
+}

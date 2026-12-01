@@ -1,0 +1,80 @@
+[
+  {
+    "variante": "yolo11n-pose",
+    "fase": "original",
+    "mAP50_pose": 0.9015649686481312,
+    "mAP50_95_pose": 0.5893701578407645,
+    "latencia_pred_media_ms": 11.322228593762418,
+    "latencia_pred_p95_ms": 12.445668299938006,
+    "parametros": 2866468,
+    "epocas_completadas": 0,
+    "peso_sha256": "869e83fcdffdc7371fa4e34cd8e51c838cc729571d1635e5141e3075e9319dc0",
+    "dataset_sha256": "9431c146da350d924128e80867818c6df302826e87c5b28d473af69e93f8cb43",
+    "gpu_benchmark": "Tesla T4"
+  },
+  {
+    "variante": "yolo11n-pose",
+    "fase": "ajustado_A",
+    "mAP50_pose": 0.8993345601531817,
+    "mAP50_95_pose": 0.6010417203782306,
+    "latencia_pred_media_ms": 11.848751640609834,
+    "latencia_pred_p95_ms": 13.088171249955849,
+    "parametros": 2866468,
+    "epocas_completadas": 40,
+    "peso_sha256": "285cbab1a8d19d3d13326239fef85fd004bbe1725da9dfe62c27e15ee5e023ed",
+    "dataset_sha256": "9431c146da350d924128e80867818c6df302826e87c5b28d473af69e93f8cb43",
+    "gpu_benchmark": "Tesla T4"
+  },
+  {
+    "variante": "yolo11n-pose",
+    "fase": "ajustado_B",
+    "mAP50_pose": 0.921105214144651,
+    "mAP50_95_pose": 0.6022498625625684,
+    "latencia_pred_media_ms": 11.347586640635399,
+    "latencia_pred_p95_ms": 12.307083149960363,
+    "parametros": 2866468,
+    "epocas_completadas": 40,
+    "peso_sha256": "58ee528a7345f6654d2833f88b561fae598a622480eb8514ea62bce4237fcc76",
+    "dataset_sha256": "9431c146da350d924128e80867818c6df302826e87c5b28d473af69e93f8cb43",
+    "gpu_benchmark": "Tesla T4"
+  },
+  {
+    "variante": "yolo11s-pose",
+    "fase": "original",
+    "mAP50_pose": 0.9365956637594355,
+    "mAP50_95_pose": 0.6937693843677986,
+    "latencia_pred_media_ms": 12.065899671888758,
+    "latencia_pred_p95_ms": 13.11318130002519,
+    "parametros": 9902940,
+    "epocas_completadas": 0,
+    "peso_sha256": "1060bda4a27012060eca246f9b2adeea22eabb045a1e58f8d229be29b7ebc2ba",
+    "dataset_sha256": "9431c146da350d924128e80867818c6df302826e87c5b28d473af69e93f8cb43",
+    "gpu_benchmark": "Tesla T4"
+  },
+  {
+    "variante": "yolo11s-pose",
+    "fase": "ajustado_A",
+    "mAP50_pose": 0.9214055852280517,
+    "mAP50_95_pose": 0.6548897181004826,
+    "latencia_pred_media_ms": 11.802486156256009,
+    "latencia_pred_p95_ms": 12.716759350132634,
+    "parametros": 9902940,
+    "epocas_completadas": 40,
+    "peso_sha256": "875a08fd2f83bc427a876845f43a3df9c6506b5f271c09df78058e1acf606aaa",
+    "dataset_sha256": "9431c146da350d924128e80867818c6df302826e87c5b28d473af69e93f8cb43",
+    "gpu_benchmark": "Tesla T4"
+  },
+  {
+    "variante": "yolo11s-pose",
+    "fase": "ajustado_B",
+    "mAP50_pose": 0.9338986038305598,
+    "mAP50_95_pose": 0.6767546791405666,
+    "latencia_pred_media_ms": 12.515109421865844,
+    "latencia_pred_p95_ms": 15.242134400011762,
+    "parametros": 9902940,
+    "epocas_completadas": 40,
+    "peso_sha256": "e266b1340a924a8f4e842a0fb99cbdc150ac33dfd3bf03b91728d830365fc051",
+    "dataset_sha256": "9431c146da350d924128e80867818c6df302826e87c5b28d473af69e93f8cb43",
+    "gpu_benchmark": "Tesla T4"
+  }
+]

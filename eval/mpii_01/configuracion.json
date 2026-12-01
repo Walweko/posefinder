@@ -1,0 +1,63 @@
+{
+  "dataset_sha256": "9431c146da350d924128e80867818c6df302826e87c5b28d473af69e93f8cb43",
+  "variantes": [
+    "yolo11n-pose",
+    "yolo11s-pose"
+  ],
+  "ajuste": {
+    "ajustado_A": {
+      "epochs": 40,
+      "patience": 15,
+      "batch": 16,
+      "imgsz": 640,
+      "seed": 42,
+      "freeze": 10,
+      "optimizer": "AdamW",
+      "lr0": 0.0005,
+      "lrf": 0.1,
+      "weight_decay": 0.0005,
+      "warmup_epochs": 3.0,
+      "warmup_bias_lr": 0.0,
+      "mosaic": 0.5,
+      "close_mosaic": 10,
+      "degrees": 10.0,
+      "translate": 0.1,
+      "scale": 0.3,
+      "fliplr": 0.5,
+      "deterministic": true,
+      "amp": true,
+      "workers": 2,
+      "cache": false
+    },
+    "ajustado_B": {
+      "epochs": 40,
+      "patience": 15,
+      "batch": 16,
+      "imgsz": 640,
+      "seed": 42,
+      "freeze": 10,
+      "optimizer": "AdamW",
+      "lr0": 0.0005,
+      "lrf": 0.1,
+      "weight_decay": 0.0005,
+      "warmup_epochs": 3.0,
+      "warmup_bias_lr": 0.0,
+      "mosaic": 0.5,
+      "close_mosaic": 10,
+      "degrees": 10.0,
+      "translate": 0.1,
+      "scale": 0.3,
+      "fliplr": 0.5,
+      "deterministic": true,
+      "amp": true,
+      "workers": 2,
+      "cache": false,
+      "pose": 20.0
+    }
+  },
+  "ultralytics": "8.3.203",
+  "torch": "2.14.1+cu130",
+  "torchvision": "0.29.1+cu130",
+  "numpy": "2.4.6",
+  "python": "3.13"
+}

@@ -1,0 +1,9 @@
+{
+  "best_sha256": "875a08fd2f83bc427a876845f43a3df9c6506b5f271c09df78058e1acf606aaa",
+  "original_sha256": "1060bda4a27012060eca246f9b2adeea22eabb045a1e58f8d229be29b7ebc2ba",
+  "epocas_completadas": 40,
+  "revision_manual": {
+    "revisadas": 0,
+    "minimo_20_pendiente": true
+  }
+}

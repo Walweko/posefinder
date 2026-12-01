@@ -1,0 +1,13 @@
+modelo,grupo,puntos,aciertos,PCK_porcentaje
+yolo11n ajustado_A,ocultos,549,372,67.75956284153006
+yolo11n ajustado_A,visibles,1763,1492,84.62847419171867
+yolo11n ajustado_B,ocultos,549,384,69.94535519125684
+yolo11n ajustado_B,visibles,1763,1505,85.36585365853658
+yolo11n original,ocultos,549,382,69.58105646630237
+yolo11n original,visibles,1763,1562,88.59897901304595
+yolo11s ajustado_A,ocultos,549,376,68.48816029143897
+yolo11s ajustado_A,visibles,1763,1539,87.2943845717527
+yolo11s ajustado_B,ocultos,549,374,68.12386156648452
+yolo11s ajustado_B,visibles,1763,1535,87.06749858196257
+yolo11s original,ocultos,549,401,73.04189435336977
+yolo11s original,visibles,1763,1635,92.73964832671582

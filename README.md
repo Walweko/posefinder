@@ -24,21 +24,22 @@ Los resultados provisionales comprueban la integración y la interfaz; no acredi
 
 ## Requisitos
 
-- Python **3.11 de 64 bits** y Conda para reproducir el entorno documentado.
+- Python **3.11 de 64 bits**, con `pip` y el módulo estándar `venv`.
 - Un checkpoint YOLO Pose compatible con **17 keypoints COCO**, de procedencia confiable.
 - Un índice generado con ese mismo checkpoint y sus imágenes de referencia.
 - Un navegador con **WebGL 2** para el maniquí y acceso a `esm.sh` para cargar Three.js.
 - Node.js y Microsoft Edge para las pruebas de navegador; no son necesarios para arrancar Flask.
 
-El entorno documentado se ha probado en Windows con PowerShell y PyTorch para CPU. No requiere una GPU dedicada. Una instalación completa desde cero con las últimas correcciones de dependencias todavía debe verificarse en otra máquina.
+No necesitas Conda ni Anaconda. Las instrucciones siguientes utilizan un entorno virtual local `.venv` y PyTorch para CPU; no requieren una GPU dedicada. La validación histórica se realizó en Windows con Conda. La instalación completa desde cero mediante `venv` todavía debe verificarse; este cambio de documentación no implica que se haya ejecutado esa instalación.
 
 ## Instalación
 
-Ejecuta los comandos desde la raíz del repositorio, en una terminal PowerShell donde Conda esté disponible:
+Instala Python 3.11 de 64 bits. Desde la raíz del repositorio, en PowerShell, comprueba la versión y crea el entorno:
 
 ```powershell
-conda create --name posefinder python=3.11 pip --yes
-conda activate posefinder
+py -3.11 --version
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements-runtime.txt
 python -m pip check
@@ -46,7 +47,13 @@ python -m pip check
 
 `requirements-runtime.txt` declara las dependencias de ejecución. `requirements.txt` incluye además herramientas de investigación, notebooks y exportación. Los manifiestos fijan las dependencias principales, pero no son un lock completo de las transitivas.
 
-Instalar primero las ruedas CPU selecciona la variante de PyTorch usada en la validación. Mantén este entorno separado del entorno base de Anaconda.
+Instalar primero las ruedas CPU selecciona la variante de PyTorch usada en la validación. Las dependencias quedan aisladas en `.venv/`, excluido de Git. En cada terminal nueva, activa el entorno con `.\.venv\Scripts\Activate.ps1`. Para salir, ejecuta `deactivate`.
+
+Si PowerShell bloquea la activación, puedes utilizar el entorno sin cambiar la política de ejecución: sustituye `python` por `.\.venv\Scripts\python.exe` en los comandos de instalación, indexación, arranque y pruebas. Por ejemplo:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip check
+```
 
 ## Modelo y catálogo
 
@@ -97,7 +104,7 @@ Para reproducir el conjunto provisional, consulta [la preparación de insumos y 
 
 ## Ejecutar la aplicación
 
-Con el entorno `posefinder` activo y el índice disponible:
+Con el entorno `.venv` activo y el índice disponible:
 
 ```powershell
 $env:YOLO_AUTOINSTALL = 'false'
@@ -178,7 +185,8 @@ El procedimiento completo de regresión CDP y los benchmarks están en el [check
 
 | Problema | Comprobación |
 | --- | --- |
-| Conda no se reconoce | Abre una terminal configurada por Anaconda o inicializa Conda para tu shell. |
+| `py -3.11` no se reconoce | Comprueba que Python 3.11 y su lanzador estén instalados. Si `python --version` confirma 3.11, puedes usar `python -m venv .venv`. |
+| PowerShell bloquea `Activate.ps1` | Utiliza directamente `.\.venv\Scripts\python.exe` como se indica en la instalación. |
 | El servidor indica que no existe el índice | Comprueba `--indice` y genera el índice antes de arrancar. Ejecuta los comandos desde la raíz del repositorio. |
 | Modelo incompatible o inferencia no disponible | Comprueba la ruta `--pesos`, el SHA del checkpoint y su correspondencia con el índice. Consulta el registro local. |
 | El visor 3D no carga | Comprueba WebGL 2, la aceleración gráfica del navegador y acceso a `esm.sh`. La modalidad Fotografía permanece disponible. |
@@ -203,7 +211,7 @@ Cancelar una consulta en el navegador descarta sus efectos en la interfaz, pero 
 
 ## Documentación y licencias
 
-- [Configuración del entorno, insumos provisionales y recuperación del modelo original](docs/design/ENVIRONMENT_SETUP.md).
+- [Registro del entorno validado, insumos provisionales y recuperación del modelo original](docs/design/ENVIRONMENT_SETUP.md). Sus comandos Conda documentan la validación histórica; para instalar sin Conda, utiliza las instrucciones de este README.
 - [Sistema de diseño](docs/design/DESIGN_SYSTEM.md) y [especificación de interfaz](docs/design/UI_SPECIFICATION.md).
 - [Informe técnico final](docs/design/FINAL_TECHNICAL_REPORT.md), [auditoría final](docs/design/PHASE_07_REPORT.md) y [checklist de release](docs/design/RELEASE_CHECKLIST.md).
 

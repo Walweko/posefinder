@@ -281,7 +281,7 @@ def mostrar(busqueda, columnas=5, guardar=None):
         m = 0.15 * max(x2 - x1, y2 - y1)
         a, b, c, d = int(max(0, x1 - m)), int(max(0, y1 - m)), int(min(w, x2 + m)), int(min(h, y2 + m))
         rec = im[b:d, a:c][:, ::-1] if reflejar else im[b:d, a:c]
-        px = (c - a) - (puntos[:, 0] - a) if reflejar else puntos[:, 0] - a
+        px = (c - a - 1) - (puntos[:, 0] - a) if reflejar else puntos[:, 0] - a
         py = puntos[:, 1] - b
         ok = puntos[:, 2] >= CONFIANZA_PUNTO
         ax.imshow(rec)

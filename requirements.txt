@@ -9,9 +9,10 @@
 
 # Calculo, tablas y visualizacion de datos
 numpy==1.26.4
+scipy==1.15.3
 pandas==2.2.3
 matplotlib==3.9.4
-Pillow==11.3.0
+Pillow==13.0.0
 PyYAML==6.0.2
 
 # Lectura de imagenes y procesamiento de video
@@ -25,6 +26,8 @@ torchvision==0.22.1
 ultralytics==8.3.203
 
 # Servidor web y recepcion de archivos
+Flask==3.1.3
+Werkzeug==3.1.9
 fastapi==0.121.2
 uvicorn==0.38.0
 pydantic==2.12.4

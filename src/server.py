@@ -38,6 +38,11 @@ import buscador_video as bv
 RAIZ = Path(__file__).resolve().parent.parent   # carpeta del proyecto
 BASE = RAIZ / "app"                              # página web
 ARCHIVOS_WEB = {"index.html", "styles.css", "app.js"}
+MODULOS_WEB = {
+    "history.js", "persistence.js", "mannequin.js", "skeleton.js", "editor-tools.js", "manipulation.js",
+    "queries.js", "workspace.js", "api.js", "editor.js", "media.js", "navigation.js", "projection.js",
+    "results.js", "rig.js", "scene.js", "search.js", "state.js",
+}
 MAX_POSES = 16
 MAX_TOP = 30
 CARPETA_VIDEO = RAIZ / "data" / "video_frames"   # frames encontrados (se borran tras 1 hora)
@@ -71,6 +76,20 @@ def estatico(nombre):
     if nombre not in ARCHIVOS_WEB:
         abort(404)
     return send_from_directory(BASE, nombre)
+
+
+@app.get("/modules/<nombre>")
+def modulo_web(nombre):
+    if nombre not in MODULOS_WEB:
+        abort(404)
+    carpeta = BASE.resolve() / "modules"
+    archivo = carpeta / nombre
+    try:
+        if archivo.resolve() != archivo or not archivo.is_file():
+            abort(404)
+    except (OSError, RuntimeError):
+        abort(404)
+    return send_from_directory(carpeta, nombre)
 
 
 # ------------------------------------------------------------------ API

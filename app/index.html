@@ -3,157 +3,230 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pose Finder — 13 Puntos</title>
+  <meta name="theme-color" content="#0a0a0a" />
+  <title>Pose Finder</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://esm.sh" crossorigin />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body data-space="trabajo">
+  <svg class="icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-scene" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm-8 4.5 8 4.5 8-4.5M12 12v9"/></symbol>
+    <symbol id="icon-pose" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="19" cy="17" r="2"/><path d="M12 7v5m-5.5 3.6L12 12l5.5 3.6"/></symbol>
+    <symbol id="icon-compare" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M6.5 9.5h2M15.5 14.5h2"/></symbol>
+    <symbol id="icon-library" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M6 4h12m-8.5 8h5"/></symbol>
+    <symbol id="icon-sliders" viewBox="0 0 24 24"><path d="M4 6h4m4 0h8M4 12h9m4 0h3M4 18h2m4 0h10M8 4v4m5 2v4m-7 2v4"/></symbol>
+    <symbol id="icon-image" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="m4 15 4-4 4 4 3-3 5 5"/><circle cx="15" cy="9" r="1"/></symbol>
+    <symbol id="icon-video" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  </svg>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="topbar">
-    <div class="brand">
+    <div class="brand" translate="no">
+      <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-pose"/></svg></span>
       <span>Pose Finder</span>
     </div>
-    <nav class="nav-tabs" id="modeTabs">
-      <button class="nav-tab active" data-mode="pose">Buscar Pose</button>
+    <nav class="nav-tabs" aria-label="Espacios">
+      <a class="nav-tab" href="#trabajo" data-space-link="trabajo" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-scene"/></svg>Espacio de trabajo</a>
+      <a class="nav-tab" href="#editor" data-space-link="editor"><svg class="icon" aria-hidden="true"><use href="#icon-pose"/></svg>Editor de poses</a>
+      <a class="nav-tab" href="#comparador" data-space-link="comparador"><svg class="icon" aria-hidden="true"><use href="#icon-compare"/></svg>Comparador</a>
     </nav>
-    <span class="privacy-badge">Proyecto Integrador</span>
   </header>
 
-  <div class="main-layout">
-    <!-- Columna izquierda: maniquí intacto -->
-    <div class="left-column">
-      <!-- Bloque compacto del maniquí y controles -->
-      <aside class="studio-side">
-        <div class="mini-canvas-wrap">
-          <div class="cam-mini-bar">
-            <button data-view="front">Frente</button>
-            <button data-view="side">Lado</button>
-            <button data-view="back">Espalda</button>
+  <main id="contenido" tabindex="-1">
+    <div class="main-layout" id="workLayout">
+      <section class="center-column" aria-labelledby="spaceTitle">
+        <section class="viewport-panel" aria-label="Visor tridimensional">
+          <header class="viewport-heading">
+            <h1 id="spaceTitle" tabindex="-1">Espacio de trabajo</h1>
+            <span id="viewportKind" class="muted viewport-kind"><svg class="icon" aria-hidden="true"><use href="#icon-scene"/></svg>Maniquí 3D</span>
+          </header>
+          <div class="editor-toolbar" data-editor-only hidden>
+            <button id="undoBtn" type="button" disabled>Deshacer</button>
+            <button id="redoBtn" type="button" disabled>Rehacer</button>
+            <label>Visualización<select id="displayMode"><option value="mannequin">Maniquí</option><option value="skeleton">Esqueleto</option><option value="both">Maniquí y esqueleto</option></select></label>
+            <label>Manipulación<select id="rotationAxis"><option value="free">Arrastre libre</option><option value="p">Rotar X · Inclinación</option><option value="r">Rotar Z · Alabeo</option><option value="y">Rotar Y · Giro</option></select></label>
           </div>
-          <canvas id="sceneCanvas"></canvas>
-        </div>
-
-        <div class="readout-row">
-          <span id="yprReadout">Y 0° · P 0° · R 0°</span>
-          <span id="jointsCountLabel" style="color:#38bdf8;">13/13 libres</span>
-        </div>
-
-        <div class="controls-grid">
-          <select id="presetSelect" title="Pose inicial">
-            <option value="">Pose inicial…</option>
-            <option value="standing">De pie / Neutral</option>
-            <option value="sitting">Sentado</option>
-            <option value="arms_up">Brazos arriba</option>
-            <option value="lunge">Zancada / Paso</option>
-            <option value="crouch">Agachado</option>
-          </select>
-
-          <select id="viewModeSelect" title="Ángulo de cámara">
-            <option value="any">Cualquier vista</option>
-            <option value="match">Coincidir vista</option>
-          </select>
-        </div>
-
-        <div class="controls-grid">
-          <button id="lockAllBtn">Bloquear todo</button>
-          <button id="clearLocksBtn">Limpiar bloqueos</button>
-        </div>
-
-        <div class="controls-grid">
-          <button id="mirrorBtn">Espejo I/D</button>
-          <button id="resetBtn">Restablecer</button>
-        </div>
-
-        <div class="joint-pills" id="jointPills"></div>
-
-        <div class="fine-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong id="selectedJointTitle" style="color:#38bdf8;">Cuello</strong>
-            <button id="toggleLockSelectedBtn" style="padding:2px 7px;font-size:0.7rem;">Bloquear</button>
+          <div class="viewport-stage" id="viewportStage">
+            <p class="viewer-status" id="viewerStatus" role="status" hidden></p>
+            <div class="mini-canvas-wrap">
+              <canvas id="sceneCanvas" role="img" aria-label="Maniquí articulado en perspectiva. Usa el inspector para editar la pose con el teclado."></canvas>
+            </div>
+            <div class="cam-mini-bar" role="group" aria-label="Vistas de cámara">
+              <svg class="icon camera-icon" aria-hidden="true"><use href="#icon-scene"/></svg>
+              <button type="button" data-view="front" aria-pressed="true">Frente</button>
+              <button type="button" data-view="side" aria-pressed="false">Lado</button>
+              <button type="button" data-view="back" aria-pressed="false">Espalda</button>
+            </div>
           </div>
-          <label><span>Pitch</span><span id="pVal">0°</span></label>
-          <input id="pSlider" type="range" min="-175" max="175" value="0" />
-          <label><span>Roll</span><span id="rVal">0°</span></label>
-          <input id="rSlider" type="range" min="-175" max="175" value="0" />
-          <label><span>Yaw</span><span id="yVal">0°</span></label>
-          <input id="ySlider" type="range" min="-175" max="175" value="0" />
+          <footer class="readout-row">
+            <span id="jointsCountLabel">13/13 articulaciones libres</span>
+            <span id="yprReadout">G 0° · I 0° · A 0°</span>
+          </footer>
+        </section>
+        <section class="panel results-panel" id="resultados" aria-labelledby="resultsTitle" data-workspace-only>
+          <header class="panel-heading">
+            <h2 id="resultsTitle" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#icon-image"/></svg>Resultados</h2>
+            <div class="results-heading-controls">
+              <button type="button" id="cancelQueryBtn" hidden>Cancelar consulta</button>
+              <span id="activeQueryMeta" class="muted">Sin consulta</span>
+              <button id="toggleResults" class="icon-button" type="button" aria-label="Mostrar resultados" title="Mostrar resultados" aria-controls="referenceImagesArea" aria-expanded="false">
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+              </button>
+            </div>
+          </header>
+          <p id="resultsAnnouncement" class="sr-only" role="status" aria-atomic="true"></p>
+          <div id="referenceImagesArea" class="reference-slot" role="region" aria-labelledby="resultsTitle" tabindex="0" hidden>
+            <p class="results-message">Busca con el maniquí o carga una fotografía o un video.</p>
+          </div>
+        </section>
+      </section>
+
+      <aside class="panel library" aria-labelledby="libraryTitle">
+        <header class="panel-heading"><h2 id="libraryTitle"><svg class="icon" aria-hidden="true"><use href="#icon-library"/></svg>Biblioteca de poses</h2></header>
+        <div class="panel-body">
+          <div class="mode-switch" role="group" aria-label="Modalidad de búsqueda" data-workspace-only>
+            <button type="button" data-mode="pose" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#icon-scene"/></svg>Maniquí 3D</button>
+            <button type="button" data-mode="image" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-image"/></svg>Fotografía</button>
+            <button type="button" data-mode="video" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-video"/></svg>Video</button>
+          </div>
+          <details id="poseLibrary" open><summary>Explorar poses</summary>
+          <div class="field">
+            <label for="presetSelect">Pose predefinida</label>
+            <select id="presetSelect">
+              <option value="">Elegir pose…</option>
+              <option value="standing">De pie / Neutral</option>
+              <option value="sitting">Sentado</option>
+              <option value="arms_up">Brazos arriba</option>
+              <option value="lunge">Zancada / Paso</option>
+              <option value="crouch">Agachado</option>
+            </select>
+          </div>
+          <details class="disclosure">
+            <summary>Categorías de sugerencias</summary>
+            <div class="browse-list" id="categoryButtons"></div>
+          </details>
+          <section id="suggestionsBox">
+            <div class="group-heading">
+              <h3>Poses sugeridas</h3>
+              <span id="suggestionFilterText" class="muted">Todas</span>
+            </div>
+            <div class="suggestions-list" id="suggestionsList"></div>
+          </section>
+          </details>
+          <section class="pose-storage" data-editor-only hidden>
+            <h3>Mis poses</h3>
+            <label for="poseName">Nombre de pose</label>
+            <input id="poseName" type="text" value="Mi pose" maxlength="80" />
+            <button id="savePoseBtn" type="button">Guardar en este navegador</button>
+            <label for="savedPoseSelect">Poses guardadas</label>
+            <select id="savedPoseSelect"><option value="">Elegir pose guardada…</option></select>
+            <button id="loadPoseBtn" type="button">Recuperar pose</button>
+            <button id="exportPoseBtn" type="button">Exportar JSON</button>
+            <label class="file-btn">Importar JSON<input id="importPoseInput" type="file" accept=".json,application/json" /></label>
+            <p id="poseStorageStatus" role="status">Las poses se guardan solo en este navegador.</p>
+            <p id="poseDirty" class="muted">Pose sin cambios</p>
+          </section>
+          <p id="modeHint" class="muted" hidden></p>
         </div>
-
-        <p class="hint-text" id="statusHint">
-          Arrastra una articulación o miembro para moverlo · Cambia de vista para ajustar la profundidad.
-        </p>
-
-        <!-- Botón de Buscar poses hasta abajo del bloque del maniquí -->
-        <button id="searchBtn" class="primary">Buscar poses</button>
       </aside>
 
-      <!-- Categorías de referencia debajo del bloque del maniquí -->
-      <section class="side-box">
-        <h2>Categorías de referencia</h2>
-        <div class="browse-list" id="categoryButtons"></div>
-      </section>
+      <aside class="panel inspector" aria-labelledby="inspectorTitle">
+        <header class="panel-heading"><h2 id="inspectorTitle"><svg class="icon" aria-hidden="true"><use href="#icon-sliders"/></svg>Inspector</h2></header>
+        <div class="panel-body">
+          <section id="poseSearchBar" class="query-controls" aria-labelledby="poseSearchTitle" data-workspace-only>
+            <h3 id="poseSearchTitle">Búsqueda por maniquí</h3>
+            <div class="field">
+              <label for="viewModeSelect">Vistas de consulta</label>
+              <select id="viewModeSelect">
+                <option value="any">Cualquier vista</option>
+                <option value="match">Coincidir vista</option>
+              </select>
+            </div>
+            <button id="centerSearchBtn" class="primary" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg>Buscar poses similares</button>
+          </section>
 
-      <!-- Poses sugeridas que se aplican directo al maniquí -->
-      <section class="side-box" id="suggestionsBox">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h2>Poses sugeridas</h2>
-          <span id="suggestionFilterText" style="font-size:0.72rem;color:#94a3b8;">Todas</span>
+          <details class="disclosure media-card" data-workspace-only>
+            <summary><svg class="icon" aria-hidden="true"><use href="#icon-image"/></svg>Fotografía</summary>
+            <div class="media-preview-box">
+              <p id="imgPlaceholder">Sube una foto con una persona.</p>
+              <img id="uploadedImgPreview" width="256" height="160" alt="Fotografía de consulta" />
+            </div>
+            <label class="file-btn"><span>Elegir fotografía</span><input id="imageFileInput" type="file" accept="image/*" /></label>
+            <button id="imageSearchBtn" class="primary" type="button" disabled>Buscar por fotografía</button>
+            <button type="button" id="removeImageBtn" disabled>Retirar fotografía</button>
+            <p id="imgStatusText" class="muted media-status">Sin fotografía cargada</p>
+          </details>
+          <details class="disclosure media-card" data-workspace-only>
+            <summary><svg class="icon" aria-hidden="true"><use href="#icon-video"/></svg>Video</summary>
+            <div class="media-preview-box">
+              <p id="vidPlaceholder">Sube un video para buscar la pose del maniquí.</p>
+              <video id="uploadedVideoPreview" aria-label="Video de consulta" controls muted playsinline></video>
+            </div>
+            <label class="file-btn"><span>Elegir video</span><input id="videoFileInput" type="file" accept="video/*" /></label>
+            <div class="field">
+              <label for="videoToleranceSelect">Tolerancia angular</label>
+              <select id="videoToleranceSelect">
+                <option value="estricta">Estricta · 15°</option>
+                <option value="normal" selected>Normal · 22°</option>
+                <option value="amplia">Amplia · 30°</option>
+              </select>
+            </div>
+            <button id="videoSearchBtn" class="primary" type="button" disabled>Buscar pose en el video</button>
+            <button type="button" id="removeVideoBtn" disabled>Retirar video</button>
+            <p id="videoStatusText" class="muted media-status">Sin video cargado</p>
+          </details>
+
+          <details class="disclosure pose-controls" id="poseInspector" open>
+            <summary>Articulaciones</summary>
+            <div class="joint-pills" id="jointPills" role="group" aria-label="Articulaciones del maniquí"></div>
+            <div class="fine-box">
+              <div class="group-heading">
+                <h3 id="selectedJointTitle">Cuello</h3>
+                <button id="toggleLockSelectedBtn" type="button">Bloquear</button>
+              </div>
+              <div class="slider-row">
+                <label for="pSlider">Inclinación</label>
+                <input id="pSlider" type="range" min="-175" max="175" value="0" />
+                <span class="angle" id="pVal" aria-hidden="true">0°</span>
+              </div>
+              <div class="slider-row">
+                <label for="rSlider">Alabeo</label>
+                <input id="rSlider" type="range" min="-175" max="175" value="0" />
+                <span class="angle" id="rVal" aria-hidden="true">0°</span>
+              </div>
+              <div class="slider-row">
+                <label for="ySlider">Giro</label>
+                <input id="ySlider" type="range" min="-175" max="175" value="0" />
+                <span class="angle" id="yVal" aria-hidden="true">0°</span>
+              </div>
+            </div>
+            <div class="controls-grid">
+              <button id="resetJointBtn" type="button">Restablecer articulación</button>
+              <button id="mirrorBtn" type="button">Reflejar pose</button>
+              <button id="resetBtn" type="button">Restablecer</button>
+              <button id="lockAllBtn" type="button">Bloquear todo</button>
+              <button id="clearLocksBtn" type="button">Quitar bloqueos</button>
+            </div>
+          </details>
+
         </div>
-        <div class="suggestions-list" id="suggestionsList"></div>
-      </section>
+      </aside>
     </div>
 
-    <!-- Columna central: barra "Buscar" arriba + área de resultados de imágenes abajo -->
-    <section class="center-column">
-      <div class="search-bar-box" id="poseSearchBar">
-        <div class="search-bar-header">
-          <h2>Buscar</h2>
-          <span id="activeQueryMeta" style="font-size:0.72rem;color:#94a3b8;">Buscar por pose actual</span>
+    <section class="panel comparison" id="comparisonLayout" aria-labelledby="comparisonTitle" hidden>
+      <header class="viewport-heading"><h1 id="comparisonTitle" tabindex="-1">Comparador</h1></header>
+      <div class="comparison-empty">
+        <div>
+          <span class="comparison-mark"><svg class="icon" aria-hidden="true"><use href="#icon-compare"/></svg></span>
+          <h2>Comparación de poses pendiente</h2>
+          <p>Las coincidencias de tu consulta están disponibles en el espacio de trabajo.</p>
+          <a class="button-link" href="#trabajo" data-return-results>Volver a resultados</a>
         </div>
-        <button id="centerSearchBtn" class="primary">Buscar poses parecidas</button>
       </div>
-
-      <main id="referenceImagesArea" class="reference-slot" aria-label="Resultados de imágenes por pose"></main>
     </section>
-
-    <!-- Columna derecha: subir imagen y subir video -->
-    <aside class="right-column" aria-label="Entrada por imagen y video">
-      <!-- Buscar por imagen -->
-      <section class="media-card">
-        <h2>Buscar por imagen</h2>
-        <div class="media-preview-box">
-          <span id="imgPlaceholder" class="media-placeholder">Sube una foto con una persona para buscar poses parecidas</span>
-          <img id="uploadedImgPreview" alt="Vista previa de imagen" />
-        </div>
-        <label class="file-btn">
-          <span>Subir imagen</span>
-          <input id="imageFileInput" type="file" accept="image/*" />
-        </label>
-        <button id="imageSearchBtn" class="primary" disabled>Buscar poses de esta imagen</button>
-        <span id="imgStatusText" class="status-pill">Sin imagen cargada</span>
-      </section>
-
-      <!-- Buscar por video (no en vivo) -->
-      <section class="media-card">
-        <h2>Buscar por video</h2>
-        <div class="media-preview-box">
-          <span id="vidPlaceholder" class="media-placeholder">Sube un video para detectar su pose y reflejarla</span>
-          <video id="uploadedVideoPreview" controls muted playsinline></video>
-        </div>
-        <label class="file-btn">
-          <span>Subir video</span>
-          <input id="videoFileInput" type="file" accept="video/*" />
-        </label>
-        <select id="videoToleranceSelect" title="Qué tan parecida debe ser la pose">
-          <option value="estricta">Coincidencia estricta</option>
-          <option value="normal" selected>Coincidencia normal</option>
-          <option value="amplia">Coincidencia amplia</option>
-        </select>
-        <button id="videoSearchBtn" class="primary" disabled>Buscar pose en el video</button>
-        <span id="videoStatusText" class="status-pill">Sin video cargado</span>
-      </section>
-
-    </aside>
-  </div>
-
+  </main>
   <script type="module" src="app.js"></script>
 </body>
 </html>

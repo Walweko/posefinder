@@ -3,7 +3,7 @@ import { initEditorTools } from "./editor-tools.js";
 import { initManipulation } from "./manipulation.js";
 import { CATEGORIES, JOINTS, POSE_SUGGESTIONS, PRESETS, emptyPose } from "./state.js";
 
-export function initEditor({ THREE, scene, canvas, camera, controls, rig, state, signal }) {
+export function initEditor({ THREE, scene, canvas, camera, controls, rig, state, signal, invalidate = () => {} }) {
   const {root,pivots,pickables,sync}=rig;
   let tools, manipulation;
   const history=createHistory(state,()=>{updateUI();});
@@ -14,6 +14,7 @@ export function initEditor({ THREE, scene, canvas, camera, controls, rig, state,
 
   function syncRig() {
     sync(state);
+    invalidate();
     const cur = state.pose[state.selected];
     yprReadout.textContent = `G ${cur.y}° · I ${cur.p}° · A ${cur.r}°`;
     const unlockedCount = JOINTS.filter(j => !state.locked[j.id]).length;
@@ -232,7 +233,7 @@ export function initEditor({ THREE, scene, canvas, camera, controls, rig, state,
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   }
 
-  manipulation=initManipulation({THREE,scene,camera,canvas,controls,rig,state,history,refresh:updateUI,signal});
+  manipulation=initManipulation({THREE,scene,camera,canvas,controls,rig,state,history,refresh:updateUI,signal,invalidate});
 
   // En fase de captura para ganarle a OrbitControls y que la cámara no gire al mover un miembro
   canvas.addEventListener("pointerdown", e => {
@@ -459,7 +460,7 @@ export function initEditor({ THREE, scene, canvas, camera, controls, rig, state,
     if(state.locked[state.selected])return;
     history.edit(()=>{state.pose[state.selected]={p:0,r:0,y:0};});
   },{signal});
-  document.getElementById("displayMode").addEventListener("change",event=>rig.setMode(event.target.value),{signal});
+  document.getElementById("displayMode").addEventListener("change",event=>{rig.setMode(event.target.value);invalidate();},{signal});
   window.addEventListener("keydown",event=>{
     if(document.body.dataset.space!=="editor" || !(event.ctrlKey || event.metaKey) || event.altKey
        || event.target.closest("input,textarea,select,[contenteditable=true]"))return;

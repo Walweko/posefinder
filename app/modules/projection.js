@@ -1,4 +1,5 @@
 export function createProjection(THREE, { canvas, camera }, { root, pivots }, viewMode) {
+  let capturedCameras = [];
   const toRad = THREE.MathUtils.degToRad;
   const VIEW_AZIMUTHS = [0, 45, 90, 135, 180, 225, 270, 315];
   const searchCam = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
@@ -13,6 +14,7 @@ export function createProjection(THREE, { canvas, camera }, { root, pivots }, vi
     root.updateMatrixWorld(true);
     cam.updateMatrixWorld(true);
     cam.updateProjectionMatrix();
+    capturedCameras.push({ world: cam.matrixWorld.toArray(), projection: cam.projectionMatrix.toArray(), width: w, height: h });
     const toPx = v => {
       v.project(cam);
       return [(v.x * 0.5 + 0.5) * w, (-v.y * 0.5 + 0.5) * h];
@@ -27,6 +29,7 @@ export function createProjection(THREE, { canvas, camera }, { root, pivots }, vi
   }
 
   function buildQueryPoses() {
+    capturedCameras = [];
     const w = canvas.clientWidth || 300;
     const h = canvas.clientHeight || 250;
     if (viewMode.value === "match") {
@@ -41,5 +44,6 @@ export function createProjection(THREE, { canvas, camera }, { root, pivots }, vi
     });
   }
 
+  buildQueryPoses.captureViews = () => structuredClone(capturedCameras);
   return buildQueryPoses;
 }

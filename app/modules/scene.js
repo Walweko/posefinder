@@ -17,6 +17,14 @@ export function createScene({ canvas, viewportStage, workLayout, signal, onLost 
   const controls = new OrbitControls(camera, canvas);
   controls.target.set(0, 1.0, 0);
   controls.enableDamping = true;
+  controls.listenToKeyEvents(canvas);
+  canvas.addEventListener("keydown", event => {
+    if (!controls.enabled || !["+", "=", "-"].includes(event.key)) return;
+    event.preventDefault();
+    camera.position.sub(controls.target).multiplyScalar(event.key === "-" ? 1.1 : 1 / 1.1).add(controls.target);
+    controls.update();
+    clearCameraSelection();
+  }, { signal });
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x565656, 1.3));
   const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
@@ -69,6 +77,7 @@ export function createScene({ canvas, viewportStage, workLayout, signal, onLost 
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    dirty = true;
   }
   const observer = new ResizeObserver(([entry]) => {
     const { width, height } = entry.contentRect;
@@ -79,23 +88,33 @@ export function createScene({ canvas, viewportStage, workLayout, signal, onLost 
     viewportStage.style.setProperty("--viewport-scale", scale);
     // Más resolución de dibujo sin cambiar los píxeles CSS de la consulta.
     renderer.setPixelRatio(Math.min(window.devicePixelRatio * scale, 2));
+    dirty = true;
     controls.rotateSpeed = 1 / scale;
     controls.panSpeed = 1 / scale;
   });
   observer.observe(viewportStage);
 
   let frame = null;
+  let dirty = true;
+  const lastPosition = new THREE.Vector3(Infinity, Infinity, Infinity);
+  const lastQuaternion = new THREE.Quaternion(0, 0, 0, 0);
   function pause() {
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null;
   }
   function draw() {
     controls.update();
-    renderer.render(scene, camera);
+    // Mantener la integración de OrbitControls; omitir solo el envío GPU idéntico.
+    if (dirty || !lastPosition.equals(camera.position) || !lastQuaternion.equals(camera.quaternion)) {
+      renderer.render(scene, camera);
+      lastPosition.copy(camera.position);
+      lastQuaternion.copy(camera.quaternion);
+      dirty = false;
+    }
     frame = requestAnimationFrame(draw);
   }
   function updateRendering() {
-    if (document.hidden || workLayout.hidden) pause();
+    if (document.hidden || workLayout.hidden || document.body.dataset.mode === "image") pause();
     else if (frame === null) {
       // Una entrada directa al Comparador deja el lienzo sin dimensiones hasta abrir el visor.
       onResize();
@@ -105,6 +124,7 @@ export function createScene({ canvas, viewportStage, workLayout, signal, onLost 
 
   window.addEventListener("resize", onResize, { signal });
   window.addEventListener("hashchange", updateRendering, { signal });
+  window.addEventListener("pose-mode-changed", updateRendering, { signal });
   document.addEventListener("visibilitychange", updateRendering, { signal });
   window.addEventListener("pagehide", pause, { signal });
   window.addEventListener("pageshow", updateRendering, { signal });
@@ -127,5 +147,5 @@ export function createScene({ canvas, viewportStage, workLayout, signal, onLost 
     renderer.dispose();
   }, { once: true });
 
-  return { THREE, canvas, camera, controls, scene, materials, start: updateRendering };
+  return { THREE, canvas, camera, controls, scene, materials, invalidate: () => { dirty = true; }, start: updateRendering };
 }

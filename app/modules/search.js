@@ -14,7 +14,9 @@ export function initSearch({ state, results, media: { image, video }, getViewer,
   });
   const selectResult = (query, reference) => {
     if (!queries.isCurrent(query)) return;
-    state.selectedResult = Object.freeze({ queryId: query.id, snapshot: query.snapshot, reference: Object.freeze(structuredClone(reference)) });
+    state.selectedResult = Object.freeze({ queryId: query.id, snapshot: query.snapshot, reference: Object.freeze(structuredClone(reference)),
+      references: structuredClone(query.snapshot.mode === "video" ? query.response.frames : query.response.resultados),
+      annotation: query.response.consulta ?? null, geometry: structuredClone(query.response.geometria ?? null) });
     window.dispatchEvent(new CustomEvent("pose-reference-selected", { detail: state.selectedResult }));
   };
   cancelButton.addEventListener("click", () => queries.cancel(), { signal });
@@ -36,6 +38,7 @@ export function initSearch({ state, results, media: { image, video }, getViewer,
       pose: structuredClone(state.pose),
       category: state.selectedCategory,
       poses: poses && structuredClone(poses),
+      cameras: mode === "image" ? null : viewer.buildQueryPoses.captureViews(),
       viewMode: document.getElementById("viewModeSelect").value,
       top: RESULTS_TOP, espejo: true,
       tolerancia: mode === "video" ? tolerance.value : null
@@ -78,7 +81,7 @@ export function initSearch({ state, results, media: { image, video }, getViewer,
     }
     if (mode !== "image") viewer.signal.addEventListener("abort", onGraphicsAbort, { once: true });
     try {
-      const data = await requestJSON({ pose: "/api/buscar", image: "/api/imagen", video: "/api/video" }[mode],
+      const data = await requestJSON({ pose: "/api/buscar?geometria=1", image: "/api/imagen?geometria=1", video: "/api/video?geometria=1" }[mode],
         { method: "POST", body, headers, signal: requestSignal });
       if (!queries.isCurrent(query) || requestSignal.aborted) return;
       query.response = structuredClone(data);
@@ -93,6 +96,9 @@ export function initSearch({ state, results, media: { image, video }, getViewer,
           if (!queries.isCurrent(query) || video.file !== file) return;
           video.seek(seconds);
           selectResult(query, data.frames.find(frame => frame.segundos === seconds));
+        }, reference => {
+          selectResult(query, reference);
+          location.hash = "comparador";
         });
         video.setStatus(file.name);
       } else {

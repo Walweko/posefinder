@@ -59,8 +59,8 @@ export function initEditorTools({state,history,refresh,signal}) {
       const data=decodePose(await file.text());
       if(signal.aborted || input.files?.[0]!==file)return;
       apply(data);
-    }catch(error){message(error.message);}
-    finally{input.value="";}
+    }catch(error){if(!signal.aborted && input.files?.[0]===file)message(error.message);}
+    finally{if(input.files?.[0]===file)input.value="";}
   },{signal});
   safely(list);
   return {update(){

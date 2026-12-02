@@ -1,3 +1,4 @@
+import { initComparison } from "./modules/comparison.js";
 import { initWorkspace } from "./modules/workspace.js";
 import { initEditor } from "./modules/editor.js";
 import { initMedia } from "./modules/media.js";
@@ -22,6 +23,7 @@ initNavigation(signal);
 const results = initResults(signal);
 const media = initMedia(signal);
 initWorkspace(state, signal);
+initComparison({media,signal});
 let viewer = null;
 
 function setGraphicsAvailable(available) {

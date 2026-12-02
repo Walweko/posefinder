@@ -51,7 +51,7 @@
           <div class="viewport-stage" id="viewportStage">
             <p class="viewer-status" id="viewerStatus" role="status" hidden></p>
             <div class="mini-canvas-wrap">
-              <canvas id="sceneCanvas" role="img" aria-label="Maniquí articulado en perspectiva. Usa el inspector para editar la pose con el teclado."></canvas>
+              <canvas id="sceneCanvas" tabindex="0" role="img" aria-label="Maniquí articulado en perspectiva. Flechas para desplazar la cámara, Control y flechas para girar, más y menos para acercar o alejar. Usa el inspector para editar la pose con el teclado."></canvas>
             </div>
             <div class="cam-mini-bar" role="group" aria-label="Vistas de cámara">
               <svg class="icon camera-icon" aria-hidden="true"><use href="#icon-scene"/></svg>
@@ -217,13 +217,57 @@
 
     <section class="panel comparison" id="comparisonLayout" aria-labelledby="comparisonTitle" hidden>
       <header class="viewport-heading"><h1 id="comparisonTitle" tabindex="-1">Comparador</h1></header>
-      <div class="comparison-empty">
+      <div class="comparison-empty" id="comparisonEmpty">
         <div>
           <span class="comparison-mark"><svg class="icon" aria-hidden="true"><use href="#icon-compare"/></svg></span>
-          <h2>Comparación de poses pendiente</h2>
-          <p>Las coincidencias de tu consulta están disponibles en el espacio de trabajo.</p>
+          <h2>Selecciona una coincidencia para comparar</h2>
+          <p>Ejecuta una búsqueda y pulsa Comparar en una tarjeta de resultados.</p>
           <a class="button-link" href="#trabajo" data-return-results>Volver a resultados</a>
         </div>
+      </div>
+      <div id="comparisonContent" class="comparison-grid" hidden>
+        <aside class="comparison-list panel">
+          <header class="panel-heading"><h2>Coincidencias</h2></header>
+          <p id="comparisonQueryId" class="query-id"></p>
+          <div id="comparisonReferences" class="comparison-thumbnails"></div>
+          <a href="#trabajo" class="button-link">Espacio de trabajo</a>
+        </aside>
+        <section class="comparison-pair panel" aria-label="Consulta y coincidencia">
+          <div class="overlay-toolbar">
+            <label for="overlayMode">Análisis visual</label>
+            <select id="overlayMode"><option value="original">Vista original</option><option value="images">Esqueletos sobre imágenes</option><option value="normalized">Superposición 2D normalizada</option></select>
+            <div id="overlayControls" hidden>
+              <label><input id="overlayQuery" type="checkbox" checked />Consulta · línea continua y círculos</label>
+              <label><input id="overlayReference" type="checkbox" checked />Referencia · línea discontinua y cuadrados</label>
+              <label for="overlayOpacity">Opacidad de esqueletos</label><input id="overlayOpacity" type="range" min="0.1" max="1" step="0.05" value="0.85" />
+              <label for="overlayJoint">Articulación</label><select id="overlayJoint"></select>
+            </div>
+            <p id="overlayStatus" class="muted" role="status"></p>
+          </div>
+          <section id="overlayNormalized" hidden></section>
+          <div class="comparison-visual">
+            <header><h2>Consulta original</h2><p id="comparisonOriginalMeta"></p></header>
+            <div id="comparisonOriginal" class="comparison-media"></div>
+            <label id="comparisonAnnotationLabel" class="annotation-control" hidden><input id="comparisonAnnotation" type="checkbox" />Mostrar anotación de la consulta</label>
+          </div>
+          <div class="comparison-visual">
+            <header><h2>Coincidencia seleccionada</h2><p id="comparisonReferenceMeta"></p></header>
+            <div class="comparison-media"><img id="comparisonReferenceImage" alt="Coincidencia seleccionada en la orientación de comparación" /></div>
+            <button id="comparisonVideoReturn" type="button" hidden>Volver al video en este instante</button>
+          </div>
+        </section>
+        <aside class="comparison-inspector panel">
+          <header class="panel-heading"><h2>Métricas de comparación</h2></header>
+          <div class="panel-body">
+            <p class="muted">Similitud derivada</p><strong id="comparisonSimilarity" class="comparison-score"></strong>
+            <dl id="comparisonMetrics"></dl>
+            <p id="comparisonRanking" class="muted"></p>
+            <details><summary>Cómo interpretar la cobertura</summary><p>Fracción ponderada de los segmentos presentes en la consulta que también están presentes en la referencia. Es direccional, de consulta a referencia.</p></details>
+            <details><summary>Parámetros originales</summary><dl id="comparisonParameters"></dl></details>
+            <p id="comparisonStatus" role="status"></p>
+            <section id="overlayAnalysis" aria-label="Análisis de segmentos"></section>
+          </div>
+        </aside>
       </div>
     </section>
   </main>

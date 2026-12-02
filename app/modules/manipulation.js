@@ -1,4 +1,4 @@
-export function initManipulation({THREE,scene,camera,canvas,controls,rig,state,history,refresh,signal}) {
+export function initManipulation({THREE,scene,camera,canvas,controls,rig,state,history,refresh,signal,invalidate = () => {}}) {
   const group=new THREE.Group();
   scene.add(group);
   const geometry=new THREE.TorusGeometry(.13,.004,6,48);
@@ -20,6 +20,7 @@ export function initManipulation({THREE,scene,camera,canvas,controls,rig,state,h
     normal.applyQuaternion(rig.pivots[state.selected].parent.getWorldQuaternion(new THREE.Quaternion()));
     ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),normal);
     group.updateMatrixWorld(true);
+    invalidate();
   }
   function ray(event) {
     const rect=canvas.getBoundingClientRect();

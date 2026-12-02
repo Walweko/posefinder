@@ -63,3 +63,16 @@ outputs/
 Thumbs.db
 Desktop.ini
 *.log
+
+# Evidencias locales de navegador (los verificadores de código se conservan)
+.playwright-cli/
+docs/design/baseline/*.png
+docs/design/baseline/*.json
+
+# Nuevas muestras de evaluación derivadas del dataset
+eval/**/train_batch*.jpg
+eval/**/val_batch*.jpg
+eval/**/labels.jpg
+activos/
+**/indice_poses.json
+.aws/

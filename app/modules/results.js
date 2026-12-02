@@ -1,3 +1,4 @@
+import { derivedSimilarity } from "./comparison-metrics.js";
 import { API_URL } from "./api.js";
 
 export function initResults(signal) {
@@ -56,7 +57,7 @@ export function initResults(signal) {
       img.src = `${API_URL}/api/recorte/${r.id}?espejo=${r.espejo ? 1 : 0}`;
       card.appendChild(img);
 
-      const pct = Math.round(Math.max(0, 1 - r.angulo_grados / 60) * 100);
+      const pct = derivedSimilarity(r.angulo_grados);
       const meta = document.createElement("div");
       meta.className = "result-meta";
       const score = document.createElement("strong");
@@ -87,6 +88,12 @@ export function initResults(signal) {
         onSelect(r);
       });
       meta.appendChild(select);
+      const compare = document.createElement("button");
+      compare.type = "button";
+      compare.className = "compare-result";
+      compare.textContent = "Comparar";
+      compare.addEventListener("click", () => { onSelect(r); location.hash = "comparador"; });
+      meta.appendChild(compare);
       card.appendChild(meta);
       grid.appendChild(card);
     });
@@ -101,7 +108,7 @@ export function initResults(signal) {
     return `${m}:${s}`;
   }
 
-  function renderVideoResults(data, seekVideo) {
+  function renderVideoResults(data, seekVideo, onCompare = () => {}) {
     const frames = data.frames || [];
     const info = document.createElement("p");
     info.className = "results-message";
@@ -142,7 +149,15 @@ export function initResults(signal) {
       card.appendChild(meta);
 
       card.onclick = () => seekVideo(f.segundos);
-      grid.appendChild(card);
+      const item = document.createElement("div");
+      item.className = "video-result-item";
+      const compare = document.createElement("button");
+      compare.type = "button";
+      compare.className = "compare-result";
+      compare.textContent = "Comparar fotograma";
+      compare.addEventListener("click", () => onCompare(f));
+      item.append(card, compare);
+      grid.appendChild(item);
     });
     resultsAreaEl.replaceChildren(info, grid);
     resultsAreaEl.setAttribute("aria-busy", "false");

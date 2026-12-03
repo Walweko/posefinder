@@ -215,6 +215,9 @@ Cancelar una consulta en el navegador descarta sus efectos en la interfaz, pero 
 - [Sistema de diseño](docs/design/DESIGN_SYSTEM.md) y [especificación de interfaz](docs/design/UI_SPECIFICATION.md).
 - [Informe técnico final](docs/design/FINAL_TECHNICAL_REPORT.md), [auditoría final](docs/design/PHASE_07_REPORT.md) y [checklist de release](docs/design/RELEASE_CHECKLIST.md).
 
-Los informes y evidencias de las fases se conservan localmente. Pesos, datasets, entornos y archivos generados quedan fuera de la distribución de código prevista.
+## 🤖 Créditos y uso de IA
 
-El repositorio no incluye actualmente un archivo `LICENSE` que establezca una licencia general del código. Revisa por separado los términos de las dependencias, checkpoints y medios. Las atribuciones del conjunto provisional están en la guía de entorno; las muestras históricas de entrenamiento/evaluación ya versionadas requieren revisión de derechos antes de redistribuir el repositorio completo.
+Este proyecto se desarrolló con la asistencia de herramientas de inteligencia artificial:
+
+- **[ChatGPT](https://chat.openai.com)** (OpenAI): apoyo en la generación de ideas, estructura del proyecto y redacción de partes del código.
+- **[Claude](https://claude.ai)** (Anthropic): apoyo en la revisión, depuración y mejora del código, así como en la documentación.
